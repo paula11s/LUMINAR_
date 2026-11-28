@@ -1026,10 +1026,133 @@ img, video {
   color: #a63457;
 }
 
-/* Philosophy */
+/* Tarjetas de uso y cuidado incluidas */
+.care-cards-showcase {
+  margin-top: 32px;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  box-shadow: var(--shadow-card);
+}
+
+.care-cards-head h3 {
+  font-size: 1.35rem;
+  color: var(--violet-deep);
+  margin-bottom: 6px;
+}
+
+.care-cards-head p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 68ch;
+}
+
+.care-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px;
+}
+
+.care-card-tile {
+  background: var(--cream);
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.care-card-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--card-accent, var(--violet));
+}
+
+.care-card-tile img {
+  width: 112px;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(40, 29, 72, 0.12);
+}
+
+.care-card-tile strong {
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.care-card-tile span {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Opiniones de clientes */
+.opinions-panel {
+  background: linear-gradient(135deg, #fffdf9 0%, #f5ecf8 55%, #f8eedd 100%);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 32px;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 28px;
+  align-items: center;
+  box-shadow: var(--shadow-soft);
+}
+
+.opinions-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.opinions-copy h2 {
+  font-size: clamp(1.6rem, 2.7vw, 2.2rem);
+  color: var(--violet-deep);
+}
+
+.opinions-lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.opinion-quote-card {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-left: 5px solid var(--forest);
+  border-radius: 18px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.opinion-quote-card p {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.opinion-quote-card footer {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.opinions-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+/* Philosophy / Nuestra historia */
 .philosophy-card {
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1.12fr 0.88fr;
   gap: 28px;
   align-items: center;
   background: rgba(239, 225, 203, 0.65);
@@ -1041,43 +1164,71 @@ img, video {
 
 .philosophy-card h2 {
   font-size: clamp(1.55rem, 2.6vw, 2.05rem);
-  margin-bottom: 10px;
-}
-
-.philosophy-lead {
-  margin: 0 0 16px;
-  font-size: 1.05rem;
+  margin-bottom: 14px;
 }
 
 .story-box {
   background: var(--surface);
   border: 1px solid var(--outline);
   border-radius: var(--radius-md);
-  padding: 16px;
+  padding: 18px;
+  margin-bottom: 12px;
 }
 
-.story-box h3 {
-  font-size: 1rem;
+.story-paragraphs p {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  color: var(--ink);
+}
+
+.story-paragraphs p:last-child {
+  margin-bottom: 0;
+  font-weight: 700;
   color: var(--violet);
-  margin-bottom: 6px;
-}
-
-.story-placeholder {
-  margin: 0 0 8px;
-  font-size: 0.92rem;
-  color: var(--muted);
 }
 
 .origin-tag {
   margin: 0;
   font-size: 0.86rem;
   font-weight: 700;
+  color: var(--violet-deep);
 }
 
 .philosophy-video-col {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.detail-care-box {
+  background: rgba(239, 225, 203, 0.48);
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.detail-care-box img {
+  width: 120px;
+  border-radius: 12px;
+  border: 1px solid var(--outline);
+}
+
+.detail-gallery-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.detail-gallery-strip img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid var(--outline);
 }
 
 /* FAQ */
@@ -1402,8 +1553,13 @@ img, video {
   .promo-card,
   .video-showcase-grid,
   .second-life-grid,
+  .opinions-panel,
   .philosophy-card {
     grid-template-columns: 1fr;
+  }
+
+  .care-cards-grid {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .hero-copy-column {
@@ -1448,22 +1604,28 @@ img, video {
     display: flex;
   }
 
-  .reuse-pillars-grid {
-    grid-template-columns: 1fr;
+  .reuse-pillars-grid,
+  .care-cards-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 600px) {
   .hero-banner,
   .second-life-panel,
+  .opinions-panel,
   .promo-card,
-  .philosophy-card {
+  .philosophy-card,
+  .care-cards-showcase {
     padding: 20px;
     border-radius: 24px;
   }
 
   .catalog-grid,
-  .aromas-showcase-grid {
+  .aromas-showcase-grid,
+  .reuse-pillars-grid,
+  .care-cards-grid,
+  .detail-care-box {
     grid-template-columns: 1fr;
   }
 

@@ -858,6 +858,22 @@ fun CandleDetailBottomSheet(
                         color = LuminarMutedInk
                     )
                     Spacer(modifier = Modifier.height(10.dp))
+                    Text(
+                        text = "Tarjeta de uso y cuidado incluida:",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = LuminarInk
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Image(
+                        painter = painterResource(id = product.careCardRes),
+                        contentDescription = "Tarjeta de uso y cuidado ${product.name}",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .widthIn(max = 160.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
                     Image(
                         painter = painterResource(id = R.drawable.etiqueta_reverso),
                         contentDescription = "Etiqueta de advertencias e ingredientes LUMINAR",

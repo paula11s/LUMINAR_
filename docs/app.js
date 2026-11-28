@@ -13,8 +13,10 @@ const CANDLES = [
     name: "Cítricos",
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
-    photo: "assets/foto_vela_citricos.jpg",
+    photo: "assets/foto_vela_citricos.png",
+    extraPhotos: ["assets/foto_vela_citricos_sol.png"],
     label: "assets/etiqueta_citricos.png",
+    careCard: "assets/tarjeta_cuidado_citricos.png",
     accent: "#F2762E",
     description: null,
     video: "assets/video_vela_citricos.mp4",
@@ -26,7 +28,9 @@ const CANDLES = [
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
     photo: "assets/foto_vela_lavanda_vainilla.jpg",
+    extraPhotos: [],
     label: "assets/etiqueta_lavanda_vainilla.png",
+    careCard: "assets/tarjeta_cuidado_lavanda_vainilla.png",
     accent: "#46347F",
     description: "Una combinación delicada, dulce y reconfortante.",
     video: "assets/video_vela_lavanda.mp4",
@@ -37,8 +41,10 @@ const CANDLES = [
     name: "Mar",
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
-    photo: "assets/foto_vela_mar.jpg",
+    photo: "assets/foto_vela_mar.png",
+    extraPhotos: ["assets/foto_vela_mar_recorte.png"],
     label: "assets/etiqueta_mar.png",
+    careCard: "assets/tarjeta_cuidado_mar.png",
     accent: "#6A9CC7",
     description: null,
     video: null,
@@ -49,8 +55,10 @@ const CANDLES = [
     name: "Flor de Loto",
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
-    photo: "assets/foto_vela_flor_de_loto.jpg",
+    photo: "assets/foto_vela_flor_de_loto.png",
+    extraPhotos: [],
     label: "assets/etiqueta_flor_de_loto.png",
+    careCard: "assets/tarjeta_cuidado_flor_de_loto.png",
     accent: "#E16C8E",
     description: null,
     video: null,
@@ -62,12 +70,23 @@ const CANDLES = [
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
     photo: "assets/foto_vela_bosque.jpg",
+    extraPhotos: [],
     label: "assets/etiqueta_bosque.png",
+    careCard: "assets/tarjeta_cuidado_bosque.png",
     accent: "#4F6B43",
     description: null,
     video: "assets/video_vela_bosque.mp4",
     videoPortrait: false,
   },
+];
+
+const OFFICIAL_BRAND_STORY = [
+  "LUMINAR nació en Pasto, Nariño, a partir de una idea compartida por cuatro jóvenes universitarios que soñaban con crear algo propio.",
+  "Lo que comenzó como una pequeña iniciativa entre compañeros se convirtió en un proyecto lleno de creatividad, dedicación y ganas de emprender. Así nació LUMINAR, una marca de velas artesanales aromáticas creada con el propósito de llevar calidez, tranquilidad y pequeños momentos especiales a cada espacio.",
+  "Creemos que una vela es mucho más que una fuente de luz: es una forma de crear ambientes, acompañar momentos y convertir lo cotidiano en algo especial.",
+  "Cada una de nuestras velas representa el esfuerzo, la ilusión y el compromiso que hay detrás de este proyecto. Además, creemos que las cosas bonitas pueden tener más de una vida, por eso nuestros envases están pensados para que puedan reutilizarse y convertirse en algo nuevo.",
+  "Desde Pasto para cada rincón de Colombia, queremos compartir nuestra pasión por los pequeños detalles y demostrar que las grandes ideas también pueden comenzar con cuatro jóvenes que se atreven a hacerlas realidad.",
+  "LUMINAR: todo cambia, algo permanece.",
 ];
 
 const CARE_TIPS = [
@@ -77,6 +96,13 @@ const CARE_TIPS = [
   "No mover mientras está encendida o la cera está caliente.",
   "Usar sobre una superficie estable y resistente al calor.",
   "Recortar la mecha antes de encender.",
+];
+
+const CARE_CARD_SECTIONS = [
+  "Ubicación · Superficie estable, plana y resistente al calor.",
+  "Durante el uso · Nunca sin supervisión y fuera del alcance de niños y mascotas.",
+  "Precauciones · Mantener distancia segura de objetos inflamables y no mover encendida.",
+  "Recipiente caliente · Esperar a que se enfríe completamente antes de manipular o reutilizar.",
 ];
 
 const FAQS = [
@@ -358,8 +384,15 @@ if (typeof document !== "undefined") {
 
     CANDLES.forEach((candle) => {
       const qty = state.cart[candle.id] || 0;
+      const imgAttrs = {
+        src: candle.photo,
+        alt: `Vela artesanal LUMINAR aroma ${candle.name}`,
+      };
+      if (candle.id === "lavanda_y_vainilla") {
+        imgAttrs.style = "object-position: 28% bottom;";
+      }
       const media = el("div", { className: "product-media", onClick: () => openProductDetail(candle) }, [
-        el("img", { src: candle.photo, alt: `Vela artesanal LUMINAR aroma ${candle.name}` }),
+        el("img", imgAttrs),
       ]);
 
       const metaRow = el("div", { className: "product-meta-row" }, [
@@ -474,12 +507,43 @@ if (typeof document !== "undefined") {
     });
   }
 
+  function renderCareCardsStrip() {
+    const strip = document.getElementById("careCardsStrip");
+    if (!strip) return;
+    strip.replaceChildren();
+    CANDLES.forEach((candle) => {
+      strip.appendChild(
+        el(
+          "article",
+          {
+            className: "care-card-tile",
+            style: `--card-accent: ${candle.accent};`,
+            onClick: () => openProductDetail(candle),
+          },
+          [
+            el("img", {
+              src: candle.careCard,
+              alt: `Tarjeta de uso y cuidado LUMINAR ${candle.name}`,
+            }),
+            el("strong", { textContent: candle.name }),
+            el("span", { textContent: "Ver tarjeta y cuidados" }),
+          ]
+        )
+      );
+    });
+  }
+
   function renderDynamicBrandInfo() {
     const historyEl = document.getElementById("brandHistoryDisplay");
     if (historyEl) {
-      historyEl.textContent =
-        state.config.brandHistory.trim() ||
-        "Espacio preparado para incorporar próximamente la historia oficial de LUMINAR (editable desde Ajustes de tienda).";
+      historyEl.replaceChildren();
+      const custom = state.config.brandHistory.trim();
+      const paragraphs = custom
+        ? custom.split(/\n+/).filter((p) => p.trim())
+        : OFFICIAL_BRAND_STORY;
+      paragraphs.forEach((text) => {
+        historyEl.appendChild(el("p", { textContent: text }));
+      });
     }
     const footerContact = document.getElementById("footerContactInfo");
     if (footerContact) {
@@ -571,6 +635,30 @@ if (typeof document !== "undefined") {
           candle.description ||
           "Descripción del aroma pendiente de confirmación por LUMINAR.",
       })
+    );
+    if (candle.extraPhotos && candle.extraPhotos.length > 0) {
+      body.appendChild(el("h3", { textContent: "Galería del producto" }));
+      body.appendChild(
+        el(
+          "div",
+          { className: "detail-gallery-strip" },
+          [candle.photo, ...candle.extraPhotos].map((src) =>
+            el("img", { src, alt: `Vista ${candle.name}` })
+          )
+        )
+      );
+    }
+    body.appendChild(el("h3", { textContent: "Tarjeta de uso y cuidado (incluida con esta vela)" }));
+    const careList = el("ul", { style: "margin:0; padding-left:18px; display:grid; gap:4px; font-size:0.88rem;" });
+    CARE_CARD_SECTIONS.forEach((item) => careList.appendChild(el("li", { textContent: item })));
+    body.appendChild(
+      el("div", { className: "detail-care-box" }, [
+        el("img", {
+          src: candle.careCard,
+          alt: `Tarjeta de uso y cuidado ${candle.name}`,
+        }),
+        careList,
+      ])
     );
     body.appendChild(el("h3", { textContent: "Etiqueta original" }));
     body.appendChild(el("img", { src: candle.label, alt: `Etiqueta ${candle.name}`, style: "border-radius: 14px; border: 1px solid #d8c9b4;" }));
@@ -1084,6 +1172,7 @@ if (typeof document !== "undefined") {
 
   function init() {
     renderCatalog();
+    renderCareCardsStrip();
     renderAromasShowcase();
     renderFaqs();
     renderDynamicBrandInfo();
@@ -1096,7 +1185,8 @@ if (typeof document !== "undefined") {
         const isPortraitDefault =
           src.includes("presentacion_coleccion") ||
           src.includes("vela_citricos") ||
-          src.includes("segunda_vida");
+          src.includes("segunda_vida") ||
+          src.includes("opinion_cliente");
         bindAdaptiveVideoShell(video, shell, isPortraitDefault);
       }
     });

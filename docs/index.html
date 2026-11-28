@@ -38,7 +38,8 @@
         <a href="#promocion">Promoción</a>
         <a href="#aromas">Aromas</a>
         <a href="#segunda-vida">Segunda vida</a>
-        <a href="#filosofia">Filosofía</a>
+        <a href="#opiniones">Opiniones</a>
+        <a href="#filosofia">Historia</a>
         <a href="#preguntas">Preguntas</a>
       </nav>
 
@@ -59,7 +60,8 @@
       <a href="#promocion">Promoción</a>
       <a href="#aromas">Aromas</a>
       <a href="#segunda-vida">Segunda vida</a>
-      <a href="#filosofia">Filosofía</a>
+      <a href="#opiniones">Opiniones</a>
+      <a href="#filosofia">Historia</a>
       <a href="#preguntas">Preguntas</a>
     </nav>
   </header>
@@ -121,7 +123,7 @@
                     controls
                     playsinline
                     preload="metadata"
-                    poster="assets/foto_vela_citricos.jpg"
+                    poster="assets/foto_vela_citricos.png"
                   >
                     <source src="assets/video_vela_citricos.mp4" type="video/mp4" />
                   </video>
@@ -154,6 +156,18 @@
         </div>
 
         <div id="catalogGrid" class="catalog-grid"></div>
+
+        <!-- Tarjetas de uso y cuidado incluidas con cada vela -->
+        <div class="care-cards-showcase">
+          <div class="care-cards-head">
+            <div>
+              <span class="eyebrow">✦ Uso y cuidado</span>
+              <h3>Cada vela incluye su tarjeta ilustrada de cuidados</h3>
+              <p>Diseñadas con la identidad de cada aroma para recordar ubicación, supervisión, distancia segura y enfriamiento del recipiente.</p>
+            </div>
+          </div>
+          <div id="careCardsStrip" class="care-cards-grid"></div>
+        </div>
       </div>
     </section>
 
@@ -305,23 +319,59 @@
       </div>
     </section>
 
-    <!-- E. Nuestra filosofía -->
+    <!-- Opiniones de clientes -->
+    <section id="opiniones" class="section">
+      <div class="container">
+        <div class="opinions-panel">
+          <div class="opinions-copy">
+            <span class="eyebrow">✦ Opiniones reales</span>
+            <h2>Experiencias con LUMINAR</h2>
+            <p class="opinions-lead">
+              Así viven nuestras clientas la llegada de su pedido y la calidez de encender una vela artesanal LUMINAR en sus espacios favoritos.
+            </p>
+
+            <blockquote class="opinion-quote-card">
+              <p>“¡Llegó mi pedido! El diseño hexagonal es hermoso. Queda increíble con mis plantas. Totalmente recomendada.”</p>
+              <footer>Experiencia compartida con la vela <strong>Bosque · 180 g</strong></footer>
+            </blockquote>
+
+            <div class="opinions-highlights">
+              <span class="highlight-pill">✦ Empaque seguro para envíos en Colombia</span>
+              <span class="highlight-pill">✦ Recipiente hexagonal decorativo y reutilizable</span>
+              <span class="highlight-pill">✦ Incluye tarjeta individual de uso y cuidado</span>
+            </div>
+
+            <div class="opinions-cta">
+              <a href="#coleccion" class="btn btn-primary">Elegir mi aroma favorito</a>
+            </div>
+          </div>
+
+          <div class="opinions-video-col">
+            <div class="video-feature-card portrait-card">
+              <div class="video-feature-head">
+                <span class="media-format-tag">Video opinión · Bosque</span>
+                <h3>Unboxing y experiencia en casa</h3>
+              </div>
+              <div class="adaptive-video-shell" data-adaptive-video>
+                <video controls playsinline preload="metadata" poster="assets/foto_vela_bosque.jpg">
+                  <source src="assets/video_opinion_cliente.mp4" type="video/mp4" />
+                </video>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- E. Nuestra filosofía / Nuestra historia -->
     <section id="filosofia" class="section">
       <div class="container">
         <div class="philosophy-card">
           <div class="philosophy-text">
-            <span class="eyebrow">✦ Nuestra filosofía</span>
+            <span class="eyebrow">✦ Nuestra historia</span>
             <h2>Todo cambia, algo permanece</h2>
-            <p class="philosophy-lead">
-              LUMINAR busca transmitir calidez, tranquilidad, bienestar, delicadeza y conexión con los pequeños momentos cotidianos.
-            </p>
-            <div class="story-box">
-              <h3>Historia de la marca</h3>
-              <p id="brandHistoryDisplay" class="story-placeholder">
-                Espacio preparado para incorporar próximamente la historia oficial de LUMINAR (editable desde Ajustes de tienda).
-              </p>
-              <p class="origin-tag">Elaborado por Luminar · Pasto, Nariño</p>
-            </div>
+            <div id="brandHistoryDisplay" class="story-box story-paragraphs"></div>
+            <p class="origin-tag">Elaborado por Luminar · Pasto, Nariño · Colombia</p>
           </div>
 
           <div class="philosophy-video-col">
@@ -372,7 +422,8 @@
           <li><a href="#promocion">Promoción especial</a></li>
           <li><a href="#aromas">Conoce nuestros aromas</a></li>
           <li><a href="#segunda-vida">Segunda vida del envase</a></li>
-          <li><a href="#filosofia">Nuestra filosofía</a></li>
+          <li><a href="#opiniones">Opiniones</a></li>
+          <li><a href="#filosofia">Nuestra historia</a></li>
           <li><a href="#preguntas">Preguntas frecuentes</a></li>
         </ul>
       </div>

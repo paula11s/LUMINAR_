@@ -697,6 +697,18 @@ private fun PhilosophySection(
                 subtitle = "¿Y qué pasa cuando se termina una vela LUMINAR? Crea otra historia.",
                 accentColor = LuminarViolet
             )
+            Spacer(modifier = Modifier.height(14.dp))
+            LuminarFeedVideoCard(
+                videoKey = "opinion_cliente_bosque",
+                activeVideoKey = activeVideoKey,
+                onActivate = onActivateVideo,
+                videoRes = R.raw.video_opinion_cliente,
+                posterRes = bosque.photoRes,
+                aspectRatio = 9f / 16f,
+                title = "Opiniones reales · Experiencia Bosque",
+                subtitle = "\"¡Llegó mi pedido! El diseño hexagonal es hermoso. Queda increíble con mis plantas.\"",
+                accentColor = bosque.accentColor
+            )
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
                 color = MaterialTheme.colorScheme.surface,
@@ -706,21 +718,25 @@ private fun PhilosophySection(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Historia de la marca",
+                        text = "Nuestra historia",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = customBrandHistory.ifBlank {
-                            "Espacio preparado para incorporar próximamente la historia oficial de LUMINAR (editable desde Ajustes de tienda)."
-                        },
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontStyle = if (customBrandHistory.isBlank()) FontStyle.Italic else FontStyle.Normal
-                        ),
-                        color = LuminarMutedInk
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(6.dp))
+                    val paragraphs = if (customBrandHistory.isNotBlank()) {
+                        customBrandHistory.split("\n").filter { it.isNotBlank() }
+                    } else {
+                        LuminarCatalog.officialStoryParagraphs
+                    }
+                    paragraphs.forEach { paragraph ->
+                        Text(
+                            text = paragraph,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = LuminarInk
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                    }
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Elaborado por ${LuminarCatalog.ORIGIN_LABEL}",
                         style = MaterialTheme.typography.labelMedium,

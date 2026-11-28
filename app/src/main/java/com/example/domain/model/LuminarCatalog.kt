@@ -28,6 +28,15 @@ object LuminarCatalog {
     const val ORIGIN_LABEL = "Luminar · Pasto, Nariño"
     const val NATIONAL_COVERAGE = "Envíos a toda Colombia"
 
+    val officialStoryParagraphs = listOf(
+        "LUMINAR nació en Pasto, Nariño, a partir de una idea compartida por cuatro jóvenes universitarios que soñaban con crear algo propio.",
+        "Lo que comenzó como una pequeña iniciativa entre compañeros se convirtió en un proyecto lleno de creatividad, dedicación y ganas de emprender. Así nació LUMINAR, una marca de velas artesanales aromáticas creada con el propósito de llevar calidez, tranquilidad y pequeños momentos especiales a cada espacio.",
+        "Creemos que una vela es mucho más que una fuente de luz: es una forma de crear ambientes, acompañar momentos y convertir lo cotidiano en algo especial.",
+        "Cada una de nuestras velas representa el esfuerzo, la ilusión y el compromiso que hay detrás de este proyecto. Además, creemos que las cosas bonitas pueden tener más de una vida, por eso nuestros envases están pensados para que puedan reutilizarse y convertirse en algo nuevo.",
+        "Desde Pasto para cada rincón de Colombia, queremos compartir nuestra pasión por los pequeños detalles y demostrar que las grandes ideas también pueden comenzar con cuatro jóvenes que se atreven a hacerlas realidad.",
+        "LUMINAR: todo cambia, algo permanece."
+    )
+
     val careInstructionsFromLabel = listOf(
         "No dejar encendida sin vigilancia.",
         "Mantener alejada de materiales inflamables.",
@@ -45,6 +54,7 @@ object LuminarCatalog {
             netWeight = NET_WEIGHT,
             photoRes = R.drawable.foto_vela_citricos,
             labelRes = R.drawable.etiqueta_citricos,
+            careCardRes = R.drawable.tarjeta_cuidado_citricos,
             accentColor = LuminarOrange,
             softContainerColor = LuminarOrangeSoft,
             labelDescription = null,
@@ -58,6 +68,7 @@ object LuminarCatalog {
             netWeight = NET_WEIGHT,
             photoRes = R.drawable.foto_vela_lavanda_vainilla,
             labelRes = R.drawable.etiqueta_lavanda_vainilla,
+            careCardRes = R.drawable.tarjeta_cuidado_lavanda_vainilla,
             accentColor = LuminarViolet,
             softContainerColor = LuminarVioletSoft,
             labelDescription = "Una combinación delicada, dulce y reconfortante.",
@@ -70,6 +81,7 @@ object LuminarCatalog {
             netWeight = NET_WEIGHT,
             photoRes = R.drawable.foto_vela_mar,
             labelRes = R.drawable.etiqueta_mar,
+            careCardRes = R.drawable.tarjeta_cuidado_mar,
             accentColor = LuminarBlue,
             softContainerColor = LuminarBlueSoft,
             labelDescription = null
@@ -81,6 +93,7 @@ object LuminarCatalog {
             netWeight = NET_WEIGHT,
             photoRes = R.drawable.foto_vela_flor_de_loto,
             labelRes = R.drawable.etiqueta_flor_de_loto,
+            careCardRes = R.drawable.tarjeta_cuidado_flor_de_loto,
             accentColor = LuminarRose,
             softContainerColor = LuminarRoseSoft,
             labelDescription = null
@@ -92,6 +105,7 @@ object LuminarCatalog {
             netWeight = NET_WEIGHT,
             photoRes = R.drawable.foto_vela_bosque,
             labelRes = R.drawable.etiqueta_bosque,
+            careCardRes = R.drawable.tarjeta_cuidado_bosque,
             accentColor = LuminarForest,
             softContainerColor = LuminarForestSoft,
             labelDescription = null,

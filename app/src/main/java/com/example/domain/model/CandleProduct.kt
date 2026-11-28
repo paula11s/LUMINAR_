@@ -34,6 +34,7 @@ data class CandleProduct(
     val netWeight: String,
     @DrawableRes val photoRes: Int,
     @DrawableRes val labelRes: Int,
+    @DrawableRes val careCardRes: Int,
     val accentColor: Color,
     val softContainerColor: Color,
     val labelDescription: String? = null,
