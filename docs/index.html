@@ -12,17 +12,32 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Top Brand Announcement Ribbon -->
+  <div class="top-ribbon">
+    <div class="container ribbon-inner">
+      <span>✦ <strong>LUMINAR</strong> · Todo cambia, algo permanece</span>
+      <span class="ribbon-sep" aria-hidden="true">·</span>
+      <span>Velas artesanales de 180 g · Colección Completa $70.000 COP (ahorras $5.000 COP)</span>
+      <span class="ribbon-sep" aria-hidden="true">·</span>
+      <span>Envíos a toda Colombia</span>
+    </div>
+  </div>
+
+  <!-- Sticky Glass Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#inicio" class="brand-link" aria-label="Inicio LUMINAR">
-        <span class="star-isotipo" aria-hidden="true">✦</span>
+        <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z" fill="currentColor" />
+        </svg>
         <img src="assets/logo_luminar_principal.png" alt="Logotipo LUMINAR" class="header-logo" />
       </a>
 
       <nav class="main-nav" aria-label="Navegación principal">
         <a href="#coleccion">Colección</a>
-        <a href="#aromas">Aromas</a>
         <a href="#promocion">Promoción</a>
+        <a href="#aromas">Aromas</a>
+        <a href="#segunda-vida">Segunda vida</a>
         <a href="#filosofia">Filosofía</a>
         <a href="#preguntas">Preguntas</a>
       </nav>
@@ -37,40 +52,93 @@
         </button>
       </div>
     </div>
+
+    <!-- Mobile Quick Section Strip -->
+    <nav class="mobile-nav-strip" aria-label="Secciones rápidas">
+      <a href="#coleccion">Colección</a>
+      <a href="#promocion">Promoción</a>
+      <a href="#aromas">Aromas</a>
+      <a href="#segunda-vida">Segunda vida</a>
+      <a href="#filosofia">Filosofía</a>
+      <a href="#preguntas">Preguntas</a>
+    </nav>
   </header>
 
   <main>
-    <!-- A. Inicio / Hero Banner -->
+    <!-- A. Inicio / Editorial Boutique Hero Banner -->
     <section id="inicio" class="hero-section">
-      <div class="container hero-card">
-        <div class="hero-media-column">
-          <div id="heroPhotoView" class="hero-media-frame">
-            <img src="assets/foto_hero_coleccion.jpg" alt="Colección completa de velas artesanales LUMINAR" class="hero-photo" />
-            <span class="floating-pill">Velas artesanales · Cont. Neto 180 g</span>
-          </div>
-          <div id="heroVideoView" class="hero-video-frame" hidden>
-            <video id="heroVideoEl" controls playsinline preload="metadata" poster="assets/foto_vela_citricos.jpg" class="portrait-video">
-              <source src="assets/video_vela_citricos.mp4" type="video/mp4" />
-            </video>
-          </div>
-          <div class="media-toggle-row" role="group" aria-label="Vista del banner principal">
-            <button type="button" id="heroPhotoTab" class="pill-toggle active">Colección</button>
-            <button type="button" id="heroVideoTab" class="pill-toggle">Transforma tu espacio (Video)</button>
-          </div>
-        </div>
+      <div class="container">
+        <div class="hero-banner">
+          <div class="hero-glow hero-glow-violet" aria-hidden="true"></div>
+          <div class="hero-glow hero-glow-gold" aria-hidden="true"></div>
 
-        <div class="hero-copy-column">
-          <img src="assets/logo_luminar_principal.png" alt="LUMINAR" class="hero-logo" />
-          <p class="hero-slogan">TODO CAMBIA, ALGO PERMANECE</p>
-          <h1 class="hero-title">Enciende momentos, transforma espacios</h1>
-          <p class="hero-subtitle">
-            Velas artesanales aromáticas pensadas para acompañar tus días con calidez, tranquilidad, bienestar, delicadeza y conexión con los pequeños momentos cotidianos.
-          </p>
-          <div class="hero-cta-row">
-            <a href="#coleccion" class="btn btn-primary btn-lg">Descubre nuestras velas</a>
-            <button type="button" id="heroAddCollectionBtn" class="btn btn-gold btn-lg">
-              Colección completa · $70.000 COP
-            </button>
+          <div class="hero-copy-column">
+            <div class="hero-kicker">
+              <svg class="kicker-star" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z" fill="currentColor" />
+              </svg>
+              <span>Velas artesanales aromáticas · Pasto, Nariño</span>
+            </div>
+
+            <div class="hero-brand-lockup">
+              <img src="assets/logo_luminar_principal.png" alt="LUMINAR" class="hero-logo" />
+              <p class="hero-slogan">TODO CAMBIA, ALGO PERMANECE</p>
+            </div>
+
+            <h1 class="hero-title">Enciende momentos, transforma espacios</h1>
+            <p class="hero-subtitle">
+              Cinco aromas creados para acompañar tus días con calidez, tranquilidad, bienestar, delicadeza y conexión con los pequeños momentos cotidianos.
+            </p>
+
+            <div class="hero-cta-row">
+              <a href="#coleccion" class="btn btn-primary btn-lg">Descubre nuestras velas</a>
+              <button type="button" id="heroAddCollectionBtn" class="btn btn-gold btn-lg">
+                <span>Colección completa · $70.000 COP</span>
+              </button>
+            </div>
+
+            <div class="hero-highlights">
+              <span class="highlight-pill">✦ Contenido neto 180 g</span>
+              <span class="highlight-pill">✦ Cera vegetal y aceites esenciales</span>
+              <span class="highlight-pill">✦ Envase hexagonal reutilizable</span>
+            </div>
+          </div>
+
+          <div class="hero-media-column">
+            <div class="hero-stage-card">
+              <div id="heroPhotoView" class="hero-photo-stage">
+                <img
+                  src="assets/foto_hero_coleccion.jpg"
+                  alt="Colección completa de cinco velas artesanales LUMINAR"
+                  class="hero-photo"
+                />
+              </div>
+
+              <div id="heroVideoView" class="hero-video-stage" hidden>
+                <div class="adaptive-video-shell" data-adaptive-video>
+                  <video
+                    id="heroVideoEl"
+                    controls
+                    playsinline
+                    preload="metadata"
+                    poster="assets/foto_vela_citricos.jpg"
+                  >
+                    <source src="assets/video_vela_citricos.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+
+              <div class="hero-stage-footer">
+                <div class="stage-caption">
+                  <strong>Colección de 5 aromas</strong>
+                  <span>$15.000 COP c/u · Pack completo $70.000 COP</span>
+                </div>
+                <div class="media-toggle-row compact" role="group" aria-label="Vista del banner principal">
+                  <button type="button" id="heroPhotoTab" class="pill-toggle active">Fotografía</button>
+                  <button type="button" id="heroVideoTab" class="pill-toggle">Video · Transforma tu espacio</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -79,7 +147,7 @@
     <!-- B. Nuestra colección -->
     <section id="coleccion" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header centered">
           <span class="eyebrow">✦ Nuestra colección</span>
           <h2>Cinco aromas artesanales</h2>
           <p>Velas de 180 g en recipiente hexagonal reutilizable · $15.000 COP c/u.</p>
@@ -103,26 +171,26 @@
             </div>
             <div class="media-toggle-row">
               <button type="button" id="packagingFullBtn" class="pill-toggle light active">Con las 5 velas</button>
-              <button type="button" id="packagingEmptyBtn" class="pill-toggle light">Ver empaque</button>
+              <button type="button" id="packagingEmptyBtn" class="pill-toggle light">Ver empaque expositor</button>
             </div>
           </div>
 
           <div class="promo-content">
             <div class="promo-badges">
               <span class="badge-gold">✦ PROMOCIÓN ESPECIAL</span>
-              <span class="badge-orange">Ahorra $5.000 COP</span>
+              <span class="badge-orange">Ahorras $5.000 COP</span>
             </div>
             <h2>Colección Completa LUMINAR</h2>
             <p class="promo-desc">
-              Presentación oficial de los cinco aromas de 180 g en su empaque expositor: Cítricos, Lavanda y Vainilla, Mar, Flor de Loto y Bosque.
+              Lleva las cinco velas artesanales de 180 g en su empaque oficial: Cítricos, Lavanda y Vainilla, Mar, Flor de Loto y Bosque.
             </p>
             <div class="promo-price-box">
               <div>
-                <span class="price-label">Precio anterior (5 individuales)</span>
+                <span class="price-label">5 velas individuales</span>
                 <span class="price-strike">$75.000 COP</span>
               </div>
               <div class="promo-price-right">
-                <span class="price-label gold">Precio promocional</span>
+                <span class="price-label gold">Precio especial colección</span>
                 <span class="price-final">$70.000 COP</span>
               </div>
             </div>
@@ -137,32 +205,34 @@
     <!-- C. Conoce nuestros aromas -->
     <section id="aromas" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header centered">
           <span class="eyebrow">✦ Conoce nuestros aromas</span>
           <h2>Identidad en cada etiqueta</h2>
-          <p>Presentaciones visuales y etiquetas oficiales LUMINAR. Los espacios sin descripción aguardan confirmación oficial.</p>
+          <p>Explora la colección en video y conoce las etiquetas originales de LUMINAR.</p>
         </div>
 
         <div class="video-showcase-grid">
-          <article class="video-feature-card">
+          <article class="video-feature-card portrait-card">
             <div class="video-feature-head">
+              <span class="media-format-tag">Video vertical · Colección</span>
               <h3>Presentación de los 5 aromas</h3>
               <p>Energía (Cítricos) · Calma (Lavanda y Vainilla) · Libertad (Mar) · Equilibrio (Flor de Loto) · Conexión (Bosque).</p>
             </div>
-            <div class="portrait-video-wrap">
-              <video controls playsinline preload="metadata" poster="assets/foto_hero_coleccion.jpg" class="portrait-video">
+            <div class="adaptive-video-shell" data-adaptive-video>
+              <video controls playsinline preload="metadata" poster="assets/foto_hero_coleccion.jpg">
                 <source src="assets/video_presentacion_coleccion.mp4" type="video/mp4" />
               </video>
             </div>
           </article>
 
-          <article class="video-feature-card">
+          <article class="video-feature-card landscape-card">
             <div class="video-feature-head">
-              <h3>Presentación · Lavanda y Vainilla</h3>
+              <span class="media-format-tag">Video panorámico · Aroma</span>
+              <h3>Lavanda y Vainilla</h3>
               <p>Una combinación delicada, dulce y reconfortante.</p>
             </div>
-            <div class="landscape-video-wrap">
-              <video controls playsinline preload="metadata" poster="assets/foto_vela_lavanda_vainilla.jpg" class="landscape-video">
+            <div class="adaptive-video-shell" data-adaptive-video>
+              <video controls playsinline preload="metadata" poster="assets/foto_vela_lavanda_vainilla.jpg">
                 <source src="assets/video_vela_lavanda.mp4" type="video/mp4" />
               </video>
             </div>
@@ -170,6 +240,68 @@
         </div>
 
         <div id="aromasShowcaseList" class="aromas-showcase-grid"></div>
+      </div>
+    </section>
+
+    <!-- Segunda vida del envase (Infografía + Video) -->
+    <section id="segunda-vida" class="section">
+      <div class="container">
+        <div class="second-life-panel">
+          <div class="section-header">
+            <span class="eyebrow">✦ Segunda vida del envase</span>
+            <h2>Dale una nueva vida a tu envase, crea otra historia</h2>
+            <p>Cuando tu vela LUMINAR se termina, su recipiente hexagonal continúa acompañando tus espacios.</p>
+          </div>
+
+          <div class="second-life-grid">
+            <div class="infographic-column">
+              <div class="infographic-frame">
+                <img
+                  id="infographicPreviewImg"
+                  src="assets/infografia_segunda_vida.png"
+                  alt="Infografía LUMINAR: Envases con nueva vida — Portalápices, Macetas y Joyeros"
+                />
+                <button
+                  type="button"
+                  id="openInfographicBtn"
+                  class="btn btn-outline btn-sm infographic-zoom-btn"
+                >
+                  Ampliar infografía
+                </button>
+              </div>
+
+              <div class="reuse-pillars-grid">
+                <article class="reuse-pillar">
+                  <span class="reuse-badge violet">01 · Portalápices</span>
+                  <p>Mantén tu escritorio organizado con un toque de naturaleza y color.</p>
+                </article>
+                <article class="reuse-pillar">
+                  <span class="reuse-badge forest">02 · Macetas</span>
+                  <p>Dale vida a tus espacios con pequeñas plantas y un aroma que perdura.</p>
+                </article>
+                <article class="reuse-pillar">
+                  <span class="reuse-badge rose">03 · Joyeros</span>
+                  <p>Guarda tus accesorios favoritos en un espacio especial y lleno de encanto.</p>
+                </article>
+              </div>
+            </div>
+
+            <div class="second-life-video-col">
+              <div class="video-feature-card portrait-card full-height">
+                <div class="video-feature-head">
+                  <span class="media-format-tag">Video · Reutilización</span>
+                  <h3>¿Y qué pasa cuando se termina una vela LUMINAR?</h3>
+                  <p>Descubre cómo transformar tus envases en macetas, portalápices o joyeros.</p>
+                </div>
+                <div class="adaptive-video-shell" data-adaptive-video>
+                  <video controls playsinline preload="metadata" poster="assets/foto_vela_bosque.jpg">
+                    <source src="assets/video_segunda_vida.mp4" type="video/mp4" />
+                  </video>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -193,9 +325,9 @@
           </div>
 
           <div class="philosophy-video-col">
-            <p class="video-caption">El ritual de encender LUMINAR · Bosque (180 g)</p>
-            <div class="landscape-video-wrap">
-              <video controls playsinline preload="metadata" poster="assets/foto_vela_bosque.jpg" class="landscape-video">
+            <span class="media-format-tag">Ritual LUMINAR · Bosque (180 g)</span>
+            <div class="adaptive-video-shell" data-adaptive-video>
+              <video controls playsinline preload="metadata" poster="assets/foto_vela_bosque.jpg">
                 <source src="assets/video_vela_bosque.mp4" type="video/mp4" />
               </video>
             </div>
@@ -207,7 +339,7 @@
     <!-- F. Preguntas frecuentes -->
     <section id="preguntas" class="section">
       <div class="container">
-        <div class="section-header">
+        <div class="section-header centered">
           <span class="eyebrow">✦ Preguntas frecuentes</span>
           <h2>Resolvemos tus dudas</h2>
           <p>Información transparente según los datos confirmados de LUMINAR.</p>
@@ -222,7 +354,9 @@
     <div class="container footer-grid">
       <div>
         <div class="footer-brand">
-          <span class="star-isotipo gold" aria-hidden="true">✦</span>
+          <svg class="brand-star gold" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z" fill="currentColor" />
+          </svg>
           <div>
             <h3>LUMINAR</h3>
             <p>Todo cambia, algo permanece</p>
@@ -235,8 +369,9 @@
         <h4>Navegación</h4>
         <ul class="footer-links">
           <li><a href="#coleccion">Nuestra colección</a></li>
-          <li><a href="#aromas">Conoce nuestros aromas</a></li>
           <li><a href="#promocion">Promoción especial</a></li>
+          <li><a href="#aromas">Conoce nuestros aromas</a></li>
+          <li><a href="#segunda-vida">Segunda vida del envase</a></li>
           <li><a href="#filosofia">Nuestra filosofía</a></li>
           <li><a href="#preguntas">Preguntas frecuentes</a></li>
         </ul>
@@ -251,6 +386,12 @@
     </div>
   </footer>
 
+  <!-- Floating Quick Cart Pill -->
+  <button type="button" id="floatingCartBtn" class="floating-cart-pill" hidden>
+    <span>✦ Ver carrito</span>
+    <strong id="floatingCartLabel"></strong>
+  </button>
+
   <!-- Product Detail Modal -->
   <dialog id="productDetailModal" class="luminar-dialog" aria-labelledby="detailTitle">
     <div class="dialog-head">
@@ -260,7 +401,16 @@
     <div id="detailBody" class="dialog-body"></div>
   </dialog>
 
-  <!-- Cart & Checkout Drawer / Modal -->
+  <!-- Lightbox Modal for Infographic / Labels -->
+  <dialog id="imageLightboxModal" class="luminar-dialog wide" aria-labelledby="lightboxTitle">
+    <div class="dialog-head">
+      <h2 id="lightboxTitle">Infografía LUMINAR</h2>
+      <button type="button" id="closeLightboxBtn" class="icon-close" aria-label="Cerrar imagen">✕</button>
+    </div>
+    <div id="lightboxBody" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Cart & Checkout Modal -->
   <dialog id="cartModal" class="luminar-dialog wide" aria-labelledby="cartModalTitle">
     <div class="dialog-head">
       <h2 id="cartModalTitle">Tu carrito y pedido LUMINAR</h2>

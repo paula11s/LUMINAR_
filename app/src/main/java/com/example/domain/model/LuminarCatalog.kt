@@ -128,8 +128,8 @@ object LuminarCatalog {
         FaqItem(
             id = "reutilizacion",
             question = "¿Cómo reutilizar los recipientes?",
-            answer = "Recomendaciones detalladas para limpiar y reutilizar los recipientes hexagonales están pendientes de confirmación por LUMINAR.",
-            isPendingConfirmation = true
+            answer = "Según la guía oficial LUMINAR \"Envases con nueva vida\", puedes transformar tus recipientes hexagonales en portalápices para tu escritorio, macetas para pequeñas plantas o joyeros para guardar tus accesorios favoritos.",
+            isPendingConfirmation = false
         )
     )
 

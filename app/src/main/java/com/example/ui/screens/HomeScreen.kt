@@ -655,6 +655,48 @@ private fun PhilosophySection(
                 subtitle = "Bosque · Cera vegetal de 180 g.",
                 accentColor = bosque.accentColor
             )
+            Spacer(modifier = Modifier.height(14.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "Dale una nueva vida a tu envase",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = "Portalápices · Macetas · Joyeros",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = LuminarInk
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Image(
+                        painter = painterResource(id = R.drawable.infografia_segunda_vida),
+                        contentDescription = "Infografía LUMINAR: Envases con nueva vida",
+                        contentScale = ContentScale.FillWidth,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(14.dp))
+            LuminarFeedVideoCard(
+                videoKey = "segunda_vida_envase",
+                activeVideoKey = activeVideoKey,
+                onActivate = onActivateVideo,
+                videoRes = R.raw.video_segunda_vida,
+                posterRes = bosque.photoRes,
+                aspectRatio = 9f / 16f,
+                title = "Segunda vida del envase LUMINAR",
+                subtitle = "¿Y qué pasa cuando se termina una vela LUMINAR? Crea otra historia.",
+                accentColor = LuminarViolet
+            )
             Spacer(modifier = Modifier.height(12.dp))
             Surface(
                 color = MaterialTheme.colorScheme.surface,

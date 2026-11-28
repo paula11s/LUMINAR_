@@ -102,8 +102,8 @@ const FAQS = [
   },
   {
     q: "¿Cómo reutilizar los recipientes?",
-    a: "Las instrucciones detalladas para limpiar y reutilizar los recipientes hexagonales están pendientes de confirmación por LUMINAR.",
-    pending: true,
+    a: "Según la guía oficial LUMINAR \"Envases con nueva vida\", puedes transformar tus recipientes hexagonales en portalápices para tu escritorio, macetas para pequeñas plantas o joyeros para guardar tus accesorios favoritos.",
+    pending: false,
   },
 ];
 
@@ -296,15 +296,58 @@ if (typeof document !== "undefined") {
     showToast("Colección Completa (5 velas · $70.000 COP) agregada");
   }
 
+  function bindAdaptiveVideoShell(video, shell, fallbackPortrait) {
+    if (!video || !shell) return;
+    const applyRatio = () => {
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (w > 0 && h > 0) {
+        shell.style.aspectRatio = `${w} / ${h}`;
+        shell.dataset.orientation = w < h ? "portrait" : "landscape";
+      }
+    };
+    shell.dataset.orientation = fallbackPortrait ? "portrait" : "landscape";
+    shell.style.aspectRatio = fallbackPortrait ? "9 / 16" : "16 / 9";
+    if (video.readyState >= 1) applyRatio();
+    video.addEventListener("loadedmetadata", applyRatio);
+  }
+
+  function openImageLightbox(src, titleText, altText) {
+    const modal = document.getElementById("imageLightboxModal");
+    const title = document.getElementById("lightboxTitle");
+    const body = document.getElementById("lightboxBody");
+    if (!modal || !title || !body) return;
+    title.textContent = titleText;
+    body.replaceChildren(
+      el("img", {
+        src,
+        alt: altText,
+        style: "width: 100%; border-radius: 16px; border: 1px solid #dcccb6;",
+      })
+    );
+    modal.showModal();
+  }
+
   function updateCartBadge() {
     const summary = calculateCartSummary(state.cart, parseShippingFee());
     const badge = document.getElementById("cartCountBadge");
-    if (!badge) return;
-    if (summary.totalUnits > 0) {
-      badge.hidden = false;
-      badge.textContent = String(summary.totalUnits);
-    } else {
-      badge.hidden = true;
+    if (badge) {
+      if (summary.totalUnits > 0) {
+        badge.hidden = false;
+        badge.textContent = String(summary.totalUnits);
+      } else {
+        badge.hidden = true;
+      }
+    }
+    const floatingBtn = document.getElementById("floatingCartBtn");
+    const floatingLabel = document.getElementById("floatingCartLabel");
+    if (floatingBtn && floatingLabel) {
+      if (summary.totalUnits > 0) {
+        floatingBtn.hidden = false;
+        floatingLabel.textContent = `${summary.totalUnits} ${summary.totalUnits === 1 ? "vela" : "velas"} · ${formatCop(summary.productsTotalCop)}`;
+      } else {
+        floatingBtn.hidden = true;
+      }
     }
   }
 
@@ -317,8 +360,21 @@ if (typeof document !== "undefined") {
       const qty = state.cart[candle.id] || 0;
       const media = el("div", { className: "product-media", onClick: () => openProductDetail(candle) }, [
         el("img", { src: candle.photo, alt: `Vela artesanal LUMINAR aroma ${candle.name}` }),
-        el("span", { className: "net-chip", textContent: `Cont. Neto ${candle.netWeight}` }),
-        candle.video ? el("span", { className: "video-chip", textContent: "▶ Ver presentación" }) : null,
+      ]);
+
+      const metaRow = el("div", { className: "product-meta-row" }, [
+        el("span", { className: "meta-pill" }, [
+          el("span", { className: "accent-dot" }),
+          `Cont. Neto ${candle.netWeight}`,
+        ]),
+        candle.video
+          ? el("button", {
+              type: "button",
+              className: "video-tag-btn",
+              textContent: "▶ Ver video",
+              onClick: () => openProductDetail(candle),
+            })
+          : null,
       ]);
 
       const actionArea =
@@ -335,28 +391,33 @@ if (typeof document !== "undefined") {
               el("button", { type: "button", textContent: "+", "aria-label": "Aumentar", onClick: () => addCandle(candle.id) }),
             ]);
 
-      const card = el("article", { className: "product-card" }, [
-        media,
-        el("div", { className: "product-body" }, [
-          el("div", { className: "product-title-row" }, [
-            el("h3", { textContent: candle.name }),
-            el("span", { className: "product-price", textContent: formatCop(candle.priceCop) }),
-          ]),
-          el("p", {
-            className: "product-desc",
-            textContent: candle.description || "Vela artesanal · Cera vegetal, fragancia, aceites esenciales.",
-          }),
-          el("div", { className: "product-actions" }, [
-            el("button", {
-              type: "button",
-              className: "btn btn-outline btn-sm",
-              textContent: "Detalles",
-              onClick: () => openProductDetail(candle),
+      const card = el(
+        "article",
+        { className: "product-card", style: `--card-accent: ${candle.accent};` },
+        [
+          media,
+          el("div", { className: "product-body" }, [
+            metaRow,
+            el("div", { className: "product-title-row" }, [
+              el("h3", { textContent: candle.name }),
+              el("span", { className: "product-price", textContent: formatCop(candle.priceCop) }),
+            ]),
+            el("p", {
+              className: "product-desc",
+              textContent: candle.description || "Vela artesanal · Cera vegetal, fragancia, aceites esenciales.",
             }),
-            actionArea,
+            el("div", { className: "product-actions" }, [
+              el("button", {
+                type: "button",
+                className: "btn btn-outline btn-sm",
+                textContent: "Detalles",
+                onClick: () => openProductDetail(candle),
+              }),
+              actionArea,
+            ]),
           ]),
-        ]),
-      ]);
+        ]
+      );
       grid.appendChild(card);
     });
   }
@@ -369,22 +430,28 @@ if (typeof document !== "undefined") {
     CANDLES.forEach((candle) => {
       const card = el(
         "article",
-        { className: "aroma-row-card", onClick: () => openProductDetail(candle) },
+        {
+          className: "aroma-row-card",
+          style: `--card-accent: ${candle.accent};`,
+          onClick: () => openProductDetail(candle),
+        },
         [
-          el("img", { src: candle.photo, alt: candle.name, className: "aroma-row-photo" }),
-          el("div", { className: "aroma-row-info" }, [
-            el("h3", { textContent: candle.name }),
-            el("p", {
-              textContent:
-                candle.description ||
-                "Espacio preparado para incorporar la descripción oficial de este aroma.",
-            }),
-            el("img", {
-              src: candle.label,
-              alt: `Etiqueta oficial LUMINAR ${candle.name}`,
-              className: "aroma-row-label",
-            }),
+          el("div", { className: "aroma-row-top" }, [
+            el("img", { src: candle.photo, alt: candle.name, className: "aroma-row-photo" }),
+            el("div", { className: "aroma-row-info" }, [
+              el("h3", { textContent: candle.name }),
+              el("p", {
+                textContent:
+                  candle.description ||
+                  "Espacio preparado para incorporar la descripción oficial de este aroma.",
+              }),
+            ]),
           ]),
+          el("img", {
+            src: candle.label,
+            alt: `Etiqueta oficial LUMINAR ${candle.name}`,
+            className: "aroma-row-label",
+          }),
         ]
       );
       list.appendChild(card);
@@ -446,24 +513,24 @@ if (typeof document !== "undefined") {
 
     const mediaHolder = el("div");
     function renderMedia() {
+      mediaHolder.querySelectorAll("video").forEach((v) => v.pause());
       mediaHolder.replaceChildren();
       if (candle.video && showVideo) {
         const video = el("video", {
           controls: true,
           playsinline: true,
           poster: candle.photo,
-          className: candle.videoPortrait ? "portrait-video" : "landscape-video",
         });
         video.appendChild(el("source", { src: candle.video, type: "video/mp4" }));
-        mediaHolder.appendChild(
-          el("div", { className: candle.videoPortrait ? "portrait-video-wrap" : "landscape-video-wrap" }, video)
-        );
+        const shell = el("div", { className: "adaptive-video-shell" }, video);
+        bindAdaptiveVideoShell(video, shell, candle.videoPortrait);
+        mediaHolder.appendChild(shell);
       } else {
         mediaHolder.appendChild(
           el("img", {
             src: candle.photo,
             alt: `Fotografía oficial ${candle.name}`,
-            style: "border-radius: 18px; width: 100%; max-height: 280px; object-fit: cover;",
+            style: "border-radius: 18px; width: 100%; max-height: 300px; object-fit: cover;",
           })
         );
       }
@@ -1022,6 +1089,18 @@ if (typeof document !== "undefined") {
     renderDynamicBrandInfo();
     updateCartBadge();
 
+    document.querySelectorAll("[data-adaptive-video]").forEach((shell) => {
+      const video = shell.querySelector("video");
+      if (video) {
+        const src = video.querySelector("source")?.getAttribute("src") || "";
+        const isPortraitDefault =
+          src.includes("presentacion_coleccion") ||
+          src.includes("vela_citricos") ||
+          src.includes("segunda_vida");
+        bindAdaptiveVideoShell(video, shell, isPortraitDefault);
+      }
+    });
+
     document.getElementById("heroPhotoTab").addEventListener("click", () => {
       document.getElementById("heroPhotoTab").classList.add("active");
       document.getElementById("heroVideoTab").classList.remove("active");
@@ -1050,14 +1129,17 @@ if (typeof document !== "undefined") {
     document.getElementById("heroAddCollectionBtn").addEventListener("click", addCompleteCollection);
     document.getElementById("promoAddCollectionBtn").addEventListener("click", addCompleteCollection);
 
-    document.getElementById("openCartBtn").addEventListener("click", () => {
+    const openCart = () => {
       state.checkoutStep = "form";
       renderCartModal();
       document.getElementById("cartModal").showModal();
-    });
+    };
+    document.getElementById("openCartBtn").addEventListener("click", openCart);
+    document.getElementById("floatingCartBtn").addEventListener("click", openCart);
     document.getElementById("closeCartBtn").addEventListener("click", () => {
       document.getElementById("cartModal").close();
     });
+
     const detailModal = document.getElementById("productDetailModal");
     detailModal.addEventListener("close", () => {
       detailModal.querySelectorAll("video").forEach((v) => v.pause());
@@ -1065,12 +1147,32 @@ if (typeof document !== "undefined") {
     document.getElementById("closeDetailBtn").addEventListener("click", () => {
       detailModal.close();
     });
+
+    const openInfographic = () => {
+      openImageLightbox(
+        "assets/infografia_segunda_vida.png",
+        "LUMINAR · Envases con nueva vida",
+        "Infografía LUMINAR: Portalápices, Macetas y Joyeros"
+      );
+    };
+    document.getElementById("openInfographicBtn").addEventListener("click", openInfographic);
+    document.getElementById("infographicPreviewImg").addEventListener("click", openInfographic);
+    document.getElementById("closeLightboxBtn").addEventListener("click", () => {
+      document.getElementById("imageLightboxModal").close();
+    });
+
     document.getElementById("openConfigBtn").addEventListener("click", () => {
       renderConfigModal();
       document.getElementById("configModal").showModal();
     });
     document.getElementById("closeConfigBtn").addEventListener("click", () => {
       document.getElementById("configModal").close();
+    });
+
+    document.querySelectorAll("dialog.luminar-dialog").forEach((dlg) => {
+      dlg.addEventListener("click", (e) => {
+        if (e.target === dlg) dlg.close();
+      });
     });
   }
 
