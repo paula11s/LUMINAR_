@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -751,14 +752,23 @@ fun CandleDetailBottomSheet(
             }
 
             if (videoRes != null && showVideoInSheet) {
-                LuminarVideoPlayer(
-                    videoRes = videoRes,
-                    posterRes = product.photoRes,
-                    contentDescription = "Presentación oficial en video de la vela LUMINAR ${product.name}",
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                )
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    val isPortrait = product.presentationVideoAspectRatio < 1f
+                    LuminarVideoPlayer(
+                        videoRes = videoRes,
+                        posterRes = product.photoRes,
+                        contentDescription = "Presentación oficial en video de la vela LUMINAR ${product.name}",
+                        startMuted = true,
+                        modifier = Modifier
+                            .then(
+                                if (isPortrait) Modifier.widthIn(max = 260.dp) else Modifier.fillMaxWidth()
+                            )
+                            .aspectRatio(product.presentationVideoAspectRatio)
+                    )
+                }
             } else {
                 ClippedPhotoCard(product = product)
             }
@@ -920,16 +930,127 @@ private fun ClippedPhotoCard(product: CandleProduct) {
 }
 
 @Composable
+fun LuminarFeedVideoCard(
+    videoKey: String,
+    activeVideoKey: String?,
+    onActivate: (String) -> Unit,
+    @RawRes videoRes: Int,
+    @DrawableRes posterRes: Int,
+    aspectRatio: Float,
+    title: String,
+    subtitle: String,
+    accentColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val isActive = activeVideoKey == videoKey
+    val isPortrait = aspectRatio < 1f
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("feed_video_card_$videoKey"),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accentColor.copy(alpha = 0.45f))
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                LuminarStarIsotipo(color = accentColor, size = 16.dp)
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = LuminarInk
+                )
+            }
+            if (subtitle.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LuminarMutedInk
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                val frameModifier = Modifier
+                    .then(if (isPortrait) Modifier.widthIn(max = 260.dp) else Modifier.fillMaxWidth())
+                    .aspectRatio(aspectRatio)
+
+                if (isActive) {
+                    LuminarVideoPlayer(
+                        videoRes = videoRes,
+                        posterRes = posterRes,
+                        contentDescription = title,
+                        startMuted = false,
+                        modifier = frameModifier
+                    )
+                } else {
+                    Box(
+                        modifier = frameModifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                            .clickable { onActivate(videoKey) }
+                            .testTag("play_feed_video_$videoKey")
+                    ) {
+                        Image(
+                            painter = painterResource(id = posterRes),
+                            contentDescription = title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.28f))
+                        )
+                        Surface(
+                            color = LuminarVioletDeep.copy(alpha = 0.9f),
+                            shape = RoundedCornerShape(50),
+                            border = BorderStroke(1.dp, LuminarGold.copy(alpha = 0.8f)),
+                            modifier = Modifier.align(Alignment.Center)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.PlayArrow,
+                                    contentDescription = "Reproducir $title",
+                                    tint = LuminarGold
+                                )
+                                Text(
+                                    text = "Reproducir video",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = LuminarCream
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun LuminarVideoPlayer(
     @RawRes videoRes: Int,
     @DrawableRes posterRes: Int,
     contentDescription: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    startMuted: Boolean = true
 ) {
     val context = LocalContext.current
-    var isPlaying by remember { mutableStateOf(true) }
-    var isMuted by remember { mutableStateOf(true) }
-    var isSurfaceReady by remember { mutableStateOf(false) }
+    var isPlaying by remember(videoRes) { mutableStateOf(true) }
+    var isMuted by remember(videoRes) { mutableStateOf(startMuted) }
+    var isSurfaceReady by remember(videoRes) { mutableStateOf(false) }
 
     val mediaPlayer = remember(videoRes) { MediaPlayer() }
 

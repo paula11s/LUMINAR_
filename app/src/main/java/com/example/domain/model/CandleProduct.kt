@@ -37,7 +37,8 @@ data class CandleProduct(
     val accentColor: Color,
     val softContainerColor: Color,
     val labelDescription: String? = null,
-    @RawRes val presentationVideoRes: Int? = null
+    @RawRes val presentationVideoRes: Int? = null,
+    val presentationVideoAspectRatio: Float = 16f / 9f
 )
 
 data class FaqItem(

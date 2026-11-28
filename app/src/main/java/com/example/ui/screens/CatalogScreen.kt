@@ -43,9 +43,11 @@ import com.example.domain.model.CandleProduct
 import com.example.domain.model.LuminarCatalog
 import com.example.ui.components.CandleProductCard
 import com.example.ui.components.CompleteCollectionPromoCard
+import com.example.ui.components.LuminarFeedVideoCard
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.LuminarInk
 import com.example.ui.theme.LuminarSand
+import com.example.ui.theme.LuminarViolet
 
 @Composable
 fun CatalogScreen(
@@ -58,6 +60,7 @@ fun CatalogScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedFilter by remember { mutableStateOf<CandleId?>(null) }
+    var activeCatalogVideoKey by remember { mutableStateOf<String?>(null) }
     val filteredCandles = remember(selectedFilter) {
         if (selectedFilter == null) {
             LuminarCatalog.candles
@@ -156,6 +159,20 @@ fun CatalogScreen(
                         onDetailsClick = { onOpenCandleDetail(product) }
                     )
                 }
+            }
+
+            item {
+                LuminarFeedVideoCard(
+                    videoKey = "catalogo_coleccion",
+                    activeVideoKey = activeCatalogVideoKey,
+                    onActivate = { activeCatalogVideoKey = it },
+                    videoRes = R.raw.video_presentacion_coleccion,
+                    posterRes = R.drawable.foto_hero_coleccion,
+                    aspectRatio = 9f / 16f,
+                    title = "Luminar · Descubre tu momento",
+                    subtitle = "Conoce los cinco aromas: Energía, Calma, Libertad, Equilibrio y Conexión.",
+                    accentColor = LuminarViolet
+                )
             }
 
             item {

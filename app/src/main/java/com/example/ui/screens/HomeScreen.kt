@@ -76,6 +76,7 @@ import com.example.domain.model.LuminarCatalog
 import com.example.domain.model.StoreConfig
 import com.example.ui.components.CandleProductCard
 import com.example.ui.components.CompleteCollectionPromoCard
+import com.example.ui.components.LuminarFeedVideoCard
 import com.example.ui.components.LuminarStarIsotipo
 import com.example.ui.components.LuminarVideoPlayer
 import com.example.ui.components.SectionHeader
@@ -105,6 +106,7 @@ fun HomeScreen(
     val listState: LazyListState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
     var expandedFaqId by remember { mutableStateOf<String?>("pedido") }
+    var activeVideoKey by remember { mutableStateOf<String?>(null) }
 
     // Item index constants in LazyColumn for smooth section jumps
     val idxCollection = 2
@@ -146,6 +148,8 @@ fun HomeScreen(
             // A. Inicio / Hero Banner
             item {
                 HeroBannerSection(
+                    activeVideoKey = activeVideoKey,
+                    onActivateVideo = { key -> activeVideoKey = key },
                     onDiscoverClick = {
                         coroutineScope.launch { listState.animateScrollToItem(idxCollection) }
                     },
@@ -228,46 +232,32 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.padding(horizontal = 16.dp)
                 ) {
+                    LuminarFeedVideoCard(
+                        videoKey = "coleccion_cinco_aromas",
+                        activeVideoKey = activeVideoKey,
+                        onActivate = { activeVideoKey = it },
+                        videoRes = R.raw.video_presentacion_coleccion,
+                        posterRes = R.drawable.foto_hero_coleccion,
+                        aspectRatio = 9f / 16f,
+                        title = "Presentación de los 5 aromas",
+                        subtitle = "Energía (Cítricos) · Calma (Lavanda y Vainilla) · Libertad (Mar) · Equilibrio (Flor de Loto) · Conexión (Bosque).",
+                        accentColor = LuminarViolet
+                    )
+
                     val lavanda = LuminarCatalog.byId(CandleId.LAVANDA_Y_VAINILLA)
                     val lavandaVideo = lavanda.presentationVideoRes
                     if (lavandaVideo != null) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("lavanda_video_showcase_card"),
-                            shape = RoundedCornerShape(22.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            border = BorderStroke(1.dp, lavanda.accentColor.copy(alpha = 0.45f))
-                        ) {
-                            Column(modifier = Modifier.padding(14.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    LuminarStarIsotipo(color = lavanda.accentColor, size = 16.dp)
-                                    Text(
-                                        text = "Presentación · Lavanda y Vainilla",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = LuminarInk
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = lavanda.labelDescription ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = LuminarMutedInk
-                                )
-                                Spacer(modifier = Modifier.height(10.dp))
-                                LuminarVideoPlayer(
-                                    videoRes = lavandaVideo,
-                                    posterRes = lavanda.photoRes,
-                                    contentDescription = "Video de presentación de la vela Lavanda y Vainilla",
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .aspectRatio(16f / 9f)
-                                )
-                            }
-                        }
+                        LuminarFeedVideoCard(
+                            videoKey = "lavanda_presentacion",
+                            activeVideoKey = activeVideoKey,
+                            onActivate = { activeVideoKey = it },
+                            videoRes = lavandaVideo,
+                            posterRes = lavanda.photoRes,
+                            aspectRatio = lavanda.presentationVideoAspectRatio,
+                            title = "Presentación · Lavanda y Vainilla",
+                            subtitle = lavanda.labelDescription ?: "",
+                            accentColor = lavanda.accentColor
+                        )
                     }
 
                     LuminarCatalog.candles.forEach { product ->
@@ -298,6 +288,8 @@ fun HomeScreen(
             item {
                 PhilosophySection(
                     customBrandHistory = storeConfig.brandHistory,
+                    activeVideoKey = activeVideoKey,
+                    onActivateVideo = { activeVideoKey = it },
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -376,9 +368,13 @@ private fun SectionQuickNavBar(
 
 @Composable
 private fun HeroBannerSection(
+    activeVideoKey: String?,
+    onActivateVideo: (String?) -> Unit,
     onDiscoverClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val showHeroVideo = activeVideoKey == "hero_transforma"
+
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(28.dp),
@@ -387,49 +383,107 @@ private fun HeroBannerSection(
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 250.dp, max = 330.dp)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.foto_hero_coleccion),
-                    contentDescription = "Colección completa de velas artesanales LUMINAR",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
+            if (showHeroVideo) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,
-                                    Color.Transparent,
-                                    LuminarVioletDeep.copy(alpha = 0.72f)
+                        .fillMaxWidth()
+                        .background(LuminarVioletDeep.copy(alpha = 0.08f))
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    LuminarVideoPlayer(
+                        videoRes = R.raw.video_vela_citricos,
+                        posterRes = R.drawable.foto_vela_citricos,
+                        contentDescription = "Enciende LUMINAR — Transforma tu espacio",
+                        startMuted = false,
+                        modifier = Modifier
+                            .widthIn(max = 260.dp)
+                            .aspectRatio(9f / 16f)
+                    )
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 250.dp, max = 330.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.foto_hero_coleccion),
+                        contentDescription = "Colección completa de velas artesanales LUMINAR",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        Color.Transparent,
+                                        LuminarVioletDeep.copy(alpha = 0.72f)
+                                    )
                                 )
                             )
-                        )
-                )
+                    )
+                    Surface(
+                        color = LuminarCream.copy(alpha = 0.94f),
+                        shape = RoundedCornerShape(50),
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(16.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            LuminarStarIsotipo(color = LuminarViolet, size = 14.dp)
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Velas artesanales · 180 g",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LuminarVioletDeep
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Surface(
-                    color = LuminarCream.copy(alpha = 0.94f),
+                    color = if (!showHeroVideo) LuminarViolet else LuminarSand,
                     shape = RoundedCornerShape(50),
                     modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp)
+                        .clickable { onActivateVideo(null) }
+                        .testTag("hero_mode_photo")
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        LuminarStarIsotipo(color = LuminarViolet, size = 14.dp)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "Velas artesanales · 180 g",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = LuminarVioletDeep
-                        )
-                    }
+                    Text(
+                        text = "Colección",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (!showHeroVideo) Color.White else LuminarInk,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Surface(
+                    color = if (showHeroVideo) LuminarViolet else LuminarSand,
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .clickable { onActivateVideo("hero_transforma") }
+                        .testTag("hero_mode_video")
+                ) {
+                    Text(
+                        text = "Transforma tu espacio (Video)",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (showHeroVideo) Color.White else LuminarInk,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                    )
                 }
             }
 
@@ -567,8 +621,11 @@ private fun AromaShowcaseRowCard(
 @Composable
 private fun PhilosophySection(
     customBrandHistory: String,
+    activeVideoKey: String?,
+    onActivateVideo: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val bosque = LuminarCatalog.byId(CandleId.BOSQUE)
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(24.dp),
@@ -585,6 +642,18 @@ private fun PhilosophySection(
                 text = "LUMINAR nace para acompañar tus espacios con calidez, tranquilidad, bienestar, delicadeza y conexión con los pequeños momentos cotidianos.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = LuminarInk
+            )
+            Spacer(modifier = Modifier.height(14.dp))
+            LuminarFeedVideoCard(
+                videoKey = "filosofia_ritual_bosque",
+                activeVideoKey = activeVideoKey,
+                onActivate = onActivateVideo,
+                videoRes = R.raw.video_vela_bosque,
+                posterRes = bosque.photoRes,
+                aspectRatio = 16f / 9f,
+                title = "El ritual de encender LUMINAR",
+                subtitle = "Bosque · Cera vegetal de 180 g.",
+                accentColor = bosque.accentColor
             )
             Spacer(modifier = Modifier.height(12.dp))
             Surface(

@@ -47,7 +47,9 @@ object LuminarCatalog {
             labelRes = R.drawable.etiqueta_citricos,
             accentColor = LuminarOrange,
             softContainerColor = LuminarOrangeSoft,
-            labelDescription = null
+            labelDescription = null,
+            presentationVideoRes = R.raw.video_vela_citricos,
+            presentationVideoAspectRatio = 9f / 16f
         ),
         CandleProduct(
             id = CandleId.LAVANDA_Y_VAINILLA,
@@ -92,7 +94,9 @@ object LuminarCatalog {
             labelRes = R.drawable.etiqueta_bosque,
             accentColor = LuminarForest,
             softContainerColor = LuminarForestSoft,
-            labelDescription = null
+            labelDescription = null,
+            presentationVideoRes = R.raw.video_vela_bosque,
+            presentationVideoAspectRatio = 16f / 9f
         )
     )
 
