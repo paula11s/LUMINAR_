@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +29,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -54,6 +56,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -84,6 +87,7 @@ import com.example.domain.model.OrderRecord
 import com.example.domain.model.PaymentMethod
 import com.example.domain.model.StoreConfig
 import com.example.domain.model.formatCop
+import com.example.ui.components.DedicationPreviewCard
 import com.example.ui.components.LuminarStarIsotipo
 import com.example.ui.components.SectionHeader
 import com.example.ui.state.CheckoutFormState
@@ -119,6 +123,11 @@ fun CartCheckoutScreen(
     onAddressChange: (String) -> Unit,
     onPaymentMethodChange: (PaymentMethod) -> Unit,
     onNotesChange: (String) -> Unit,
+    onToggleGiftDedication: (Boolean) -> Unit,
+    onDedicationToChange: (String) -> Unit,
+    onDedicationMessageChange: (String) -> Unit,
+    onDedicationFromChange: (String) -> Unit,
+    onClearDedicationMessage: () -> Unit,
     onRequestOrderReview: () -> Unit,
     onDismissOrderReview: () -> Unit,
     onConfirmOrder: () -> Unit,
@@ -231,6 +240,11 @@ fun CartCheckoutScreen(
                         onAddressChange = onAddressChange,
                         onPaymentMethodChange = onPaymentMethodChange,
                         onNotesChange = onNotesChange,
+                        onToggleGiftDedication = onToggleGiftDedication,
+                        onDedicationToChange = onDedicationToChange,
+                        onDedicationMessageChange = onDedicationMessageChange,
+                        onDedicationFromChange = onDedicationFromChange,
+                        onClearDedicationMessage = onClearDedicationMessage,
                         onReviewClick = onRequestOrderReview
                     )
                 }
@@ -630,6 +644,11 @@ private fun CheckoutFormCard(
     onAddressChange: (String) -> Unit,
     onPaymentMethodChange: (PaymentMethod) -> Unit,
     onNotesChange: (String) -> Unit,
+    onToggleGiftDedication: (Boolean) -> Unit,
+    onDedicationToChange: (String) -> Unit,
+    onDedicationMessageChange: (String) -> Unit,
+    onDedicationFromChange: (String) -> Unit,
+    onClearDedicationMessage: () -> Unit,
     onReviewClick: () -> Unit
 ) {
     var departmentDropdownExpanded by remember { mutableStateOf(false) }
@@ -753,6 +772,147 @@ private fun CheckoutFormCard(
                     .fillMaxWidth()
                     .testTag("checkout_notes_input")
             )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Dedicatoria especial (Gift card builder)
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                color = LuminarVioletSoft.copy(alpha = 0.42f),
+                border = BorderStroke(1.dp, LuminarViolet.copy(alpha = 0.28f))
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.CardGiftcard,
+                            contentDescription = null,
+                            tint = LuminarViolet
+                        )
+                        Text(
+                            text = "¿Quieres enviar esta vela como regalo?",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = LuminarVioletDeep
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onToggleGiftDedication(!form.isGiftDedicationEnabled) },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (form.isGiftDedicationEnabled) LuminarVioletSoft else MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(
+                            1.dp,
+                            if (form.isGiftDedicationEnabled) LuminarViolet else MaterialTheme.colorScheme.outlineVariant
+                        )
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Agregar una dedicatoria",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = LuminarInk
+                                )
+                                Text(
+                                    text = "Personaliza tu tarjeta con vista previa en vivo.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = LuminarMutedInk
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Switch(
+                                checked = form.isGiftDedicationEnabled,
+                                onCheckedChange = onToggleGiftDedication,
+                                modifier = Modifier.testTag("dedication_toggle_switch")
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(visible = form.isGiftDedicationEnabled) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            OutlinedTextField(
+                                value = form.dedicationTo,
+                                onValueChange = onDedicationToChange,
+                                label = { Text("Para:") },
+                                placeholder = { Text("Ej. Sofía, Mamá, Carlos...") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("dedication_to_input")
+                            )
+
+                            Column {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = "Tu mensaje:",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = LuminarInk
+                                    )
+                                    TextButton(
+                                        onClick = onClearDedicationMessage,
+                                        modifier = Modifier.testTag("dedication_clear_button")
+                                    ) {
+                                        Text("Limpiar mensaje")
+                                    }
+                                }
+                                OutlinedTextField(
+                                    value = form.dedicationMessage,
+                                    onValueChange = onDedicationMessageChange,
+                                    placeholder = { Text("Escribe libremente tu dedicatoria...") },
+                                    minLines = 3,
+                                    maxLines = 6,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("dedication_message_input")
+                                )
+                            }
+
+                            OutlinedTextField(
+                                value = form.dedicationFrom,
+                                onValueChange = onDedicationFromChange,
+                                label = { Text("De:") },
+                                placeholder = { Text("Tu nombre o firma") },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("dedication_from_input")
+                            )
+
+                            Text(
+                                text = "Vista previa en tiempo real de tu tarjeta LUMINAR:",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = LuminarMutedInk
+                            )
+                            DedicationPreviewCard(
+                                to = form.dedicationTo,
+                                message = form.dedicationMessage,
+                                from = form.dedicationFrom
+                            )
+                        }
+                    }
+                }
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -924,6 +1084,17 @@ private fun OrderPreConfirmationDialog(
                 Text("${form.fullName} · ${form.phone}", style = MaterialTheme.typography.bodySmall)
                 Text("${form.address}, ${form.city}, ${form.department}", style = MaterialTheme.typography.bodySmall)
                 Text("Método de pago: ${form.paymentMethod.displayName}", style = MaterialTheme.typography.bodySmall)
+                val previewDedication = form.normalizedDedicationOrNull()
+                if (previewDedication != null) {
+                    HorizontalDivider()
+                    Text("Dedicatoria especial", style = MaterialTheme.typography.titleSmall, color = LuminarViolet)
+                    DedicationPreviewCard(
+                        to = previewDedication.to,
+                        message = previewDedication.message,
+                        from = previewDedication.from,
+                        compact = true
+                    )
+                }
                 if (storeConfig.whatsappNumber.isBlank()) {
                     Surface(
                         color = LuminarSand,
@@ -1011,6 +1182,21 @@ private fun OrderConfirmedDialog(
                     text = "Método seleccionado: ${order.paymentMethod.displayName}",
                     style = MaterialTheme.typography.bodySmall
                 )
+                val orderDedication = order.dedication
+                if (orderDedication != null) {
+                    HorizontalDivider()
+                    Text(
+                        text = "Dedicatoria especial incluida",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = LuminarViolet
+                    )
+                    DedicationPreviewCard(
+                        to = orderDedication.to,
+                        message = orderDedication.message,
+                        from = orderDedication.from,
+                        compact = true
+                    )
+                }
                 if (order.paymentMethod == PaymentMethod.NEQUI && !storeConfig.hasNequiConfigured) {
                     Text(
                         text = "Nota: Los datos de cuenta Nequi aún están pendientes de publicación por LUMINAR.",

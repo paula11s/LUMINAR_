@@ -27,6 +27,8 @@ object LuminarCatalog {
     const val DECLARED_INGREDIENTS = "Cera vegetal, fragancia, aceites esenciales."
     const val ORIGIN_LABEL = "Luminar · Pasto, Nariño"
     const val NATIONAL_COVERAGE = "Envíos a toda Colombia"
+    const val DEFAULT_DEDICATION_MESSAGE =
+        "Que esta vela ilumine tus días y te recuerde lo especial que eres. Con cariño."
 
     val officialStoryParagraphs = listOf(
         "LUMINAR nació en Pasto, Nariño, a partir de una idea compartida por cuatro jóvenes universitarios que soñaban con crear algo propio.",

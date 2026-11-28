@@ -3,11 +3,14 @@ package com.example.ui.state
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.CheckoutDraft
 import com.example.data.StoreRepository
 import com.example.domain.model.CandleId
 import com.example.domain.model.CandleProduct
 import com.example.domain.model.CartCalculator
 import com.example.domain.model.CartPricingSummary
+import com.example.domain.model.GiftDedication
+import com.example.domain.model.LuminarCatalog
 import com.example.domain.model.OrderRecord
 import com.example.domain.model.OrderStatus
 import com.example.domain.model.PaymentMethod
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -35,12 +39,30 @@ data class CheckoutFormState(
     val address: String = "",
     val paymentMethod: PaymentMethod = PaymentMethod.NEQUI,
     val notes: String = "",
+    val isGiftDedicationEnabled: Boolean = false,
+    val dedicationInitialized: Boolean = false,
+    val dedicationTo: String = "",
+    val dedicationMessage: String = "",
+    val dedicationFrom: String = "",
     val fullNameError: String? = null,
     val phoneError: String? = null,
     val departmentError: String? = null,
     val cityError: String? = null,
     val addressError: String? = null
-)
+) {
+    fun normalizedDedicationOrNull(): GiftDedication? {
+        if (!isGiftDedicationEnabled) return null
+        val cleanTo = dedicationTo.trim()
+        val cleanMessage = dedicationMessage.trim()
+        val cleanFrom = dedicationFrom.trim()
+        if (cleanTo.isEmpty() && cleanMessage.isEmpty() && cleanFrom.isEmpty()) return null
+        return GiftDedication(
+            to = cleanTo,
+            message = cleanMessage,
+            from = cleanFrom
+        )
+    }
+}
 
 data class LuminarUiState(
     val cartQuantities: Map<CandleId, Int> = emptyMap(),
@@ -82,6 +104,29 @@ class LuminarViewModel(
         viewModelScope.launch {
             repository.ordersFlow.collect { savedOrders ->
                 localOrdersState.value = savedOrders
+            }
+        }
+        viewModelScope.launch {
+            val savedDraft = repository.checkoutDraftFlow.first()
+            checkoutFormState.update { current ->
+                if (current == CheckoutFormState()) {
+                    CheckoutFormState(
+                        fullName = savedDraft.fullName,
+                        phone = savedDraft.phone,
+                        department = savedDraft.department,
+                        city = savedDraft.city,
+                        address = savedDraft.address,
+                        paymentMethod = savedDraft.paymentMethod,
+                        notes = savedDraft.notes,
+                        isGiftDedicationEnabled = savedDraft.isGiftDedicationEnabled,
+                        dedicationInitialized = savedDraft.dedicationInitialized,
+                        dedicationTo = savedDraft.dedicationTo,
+                        dedicationMessage = savedDraft.dedicationMessage,
+                        dedicationFrom = savedDraft.dedicationFrom
+                    )
+                } else {
+                    current
+                }
             }
         }
     }
@@ -181,32 +226,87 @@ class LuminarViewModel(
         selectedCandleState.value = candle
     }
 
+    private fun updateCheckoutForm(transform: (CheckoutFormState) -> CheckoutFormState) {
+        val updated = transform(checkoutFormState.value)
+        checkoutFormState.value = updated
+        viewModelScope.launch {
+            repository.saveCheckoutDraft(
+                CheckoutDraft(
+                    fullName = updated.fullName,
+                    phone = updated.phone,
+                    department = updated.department,
+                    city = updated.city,
+                    address = updated.address,
+                    paymentMethod = updated.paymentMethod,
+                    notes = updated.notes,
+                    isGiftDedicationEnabled = updated.isGiftDedicationEnabled,
+                    dedicationInitialized = updated.dedicationInitialized,
+                    dedicationTo = updated.dedicationTo,
+                    dedicationMessage = updated.dedicationMessage,
+                    dedicationFrom = updated.dedicationFrom
+                )
+            )
+        }
+    }
+
     fun updateFullName(value: String) {
-        checkoutFormState.update { it.copy(fullName = value, fullNameError = null) }
+        updateCheckoutForm { it.copy(fullName = value, fullNameError = null) }
     }
 
     fun updatePhone(value: String) {
-        checkoutFormState.update { it.copy(phone = value, phoneError = null) }
+        updateCheckoutForm { it.copy(phone = value, phoneError = null) }
     }
 
     fun updateDepartment(value: String) {
-        checkoutFormState.update { it.copy(department = value, departmentError = null) }
+        updateCheckoutForm { it.copy(department = value, departmentError = null) }
     }
 
     fun updateCity(value: String) {
-        checkoutFormState.update { it.copy(city = value, cityError = null) }
+        updateCheckoutForm { it.copy(city = value, cityError = null) }
     }
 
     fun updateAddress(value: String) {
-        checkoutFormState.update { it.copy(address = value, addressError = null) }
+        updateCheckoutForm { it.copy(address = value, addressError = null) }
     }
 
     fun updatePaymentMethod(method: PaymentMethod) {
-        checkoutFormState.update { it.copy(paymentMethod = method) }
+        updateCheckoutForm { it.copy(paymentMethod = method) }
     }
 
     fun updateOrderNotes(value: String) {
-        checkoutFormState.update { it.copy(notes = value) }
+        updateCheckoutForm { it.copy(notes = value) }
+    }
+
+    fun toggleGiftDedication(enabled: Boolean) {
+        updateCheckoutForm { form ->
+            if (enabled && !form.dedicationInitialized) {
+                form.copy(
+                    isGiftDedicationEnabled = true,
+                    dedicationInitialized = true,
+                    dedicationMessage = form.dedicationMessage.ifBlank {
+                        LuminarCatalog.DEFAULT_DEDICATION_MESSAGE
+                    }
+                )
+            } else {
+                form.copy(isGiftDedicationEnabled = enabled)
+            }
+        }
+    }
+
+    fun updateDedicationTo(value: String) {
+        updateCheckoutForm { it.copy(dedicationTo = value) }
+    }
+
+    fun updateDedicationMessage(value: String) {
+        updateCheckoutForm { it.copy(dedicationMessage = value) }
+    }
+
+    fun updateDedicationFrom(value: String) {
+        updateCheckoutForm { it.copy(dedicationFrom = value) }
+    }
+
+    fun clearDedicationMessage() {
+        updateCheckoutForm { it.copy(dedicationMessage = "") }
     }
 
     fun requestOrderReview() {
@@ -278,7 +378,8 @@ class LuminarViewModel(
             shippingFeeCop = pricing.shippingFeeCop,
             paymentMethod = form.paymentMethod,
             status = OrderStatus.PENDIENTE_DE_PAGO,
-            notes = form.notes.trim()
+            notes = form.notes.trim(),
+            dedication = form.normalizedDedicationOrNull()
         )
 
         showReviewDialogState.value = false
@@ -289,6 +390,7 @@ class LuminarViewModel(
         viewModelScope.launch {
             repository.appendOrder(record)
             repository.saveCartQuantities(emptyMap())
+            repository.saveCheckoutDraft(CheckoutDraft())
             _snackbarEvents.emit("Pedido ${record.orderNumber} registrado con estado Pendiente de pago")
         }
     }
@@ -339,6 +441,14 @@ class LuminarViewModel(
             appendLine("Método de pago: ${order.paymentMethod.displayName}")
             if (order.notes.isNotBlank()) {
                 appendLine("Notas: ${order.notes}")
+            }
+            val dedication = order.dedication
+            if (dedication != null) {
+                appendLine()
+                appendLine("Dedicatoria especial:")
+                if (dedication.to.isNotBlank()) appendLine("Para: ${dedication.to}")
+                if (dedication.message.isNotBlank()) appendLine("Mensaje: ${dedication.message}")
+                if (dedication.from.isNotBlank()) appendLine("De: ${dedication.from}")
             }
         }
     }

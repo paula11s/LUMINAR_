@@ -27,7 +27,7 @@ const CANDLES = [
     name: "Lavanda y Vainilla",
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
-    photo: "assets/foto_vela_lavanda_vainilla.jpg",
+    photo: "assets/foto_vela_lavanda_vainilla.png",
     extraPhotos: [],
     label: "assets/etiqueta_lavanda_vainilla.png",
     careCard: "assets/tarjeta_cuidado_lavanda_vainilla.png",
@@ -142,11 +142,43 @@ const COLOMBIA_DEPARTMENTS = [
   "Valle del Cauca", "Vaupés", "Vichada",
 ];
 
+const DEFAULT_DEDICATION_MESSAGE =
+  "Que esta vela ilumine tus días y te recuerde lo especial que eres. Con cariño.";
+
 const STORAGE_KEYS = {
   cart: "luminar_web_cart_v1",
   config: "luminar_web_config_v1",
   orders: "luminar_web_orders_v1",
+  draft: "luminar_web_checkout_draft_v1",
 };
+
+function createDefaultFormDraft() {
+  return {
+    fullName: "",
+    phone: "",
+    department: "",
+    city: "",
+    address: "",
+    paymentMethod: "Nequi",
+    notes: "",
+    dedication: {
+      enabled: false,
+      initialized: false,
+      to: "",
+      message: "",
+      from: "",
+    },
+  };
+}
+
+function normalizeOrderDedication(dedication) {
+  if (!dedication || !dedication.enabled) return null;
+  const to = String(dedication.to || "").trim();
+  const message = String(dedication.message || "").trim();
+  const from = String(dedication.from || "").trim();
+  if (!to && !message && !from) return null;
+  return { to, message, from };
+}
 
 const DEFAULT_CONFIG = {
   nequiNumber: "",
@@ -216,20 +248,27 @@ function calculateCartSummary(quantities, shippingFeeCopOrNull) {
 
 // Browser App State & DOM Controller
 if (typeof document !== "undefined") {
+  function mergeSavedDraft() {
+    const base = createDefaultFormDraft();
+    const saved = loadJson(STORAGE_KEYS.draft, {});
+    return {
+      ...base,
+      ...(saved && typeof saved === "object" ? saved : {}),
+      dedication: {
+        ...base.dedication,
+        ...(saved && saved.dedication && typeof saved.dedication === "object"
+          ? saved.dedication
+          : {}),
+      },
+    };
+  }
+
   const state = {
     cart: loadJson(STORAGE_KEYS.cart, {}),
     config: { ...DEFAULT_CONFIG, ...loadJson(STORAGE_KEYS.config, {}) },
     orders: loadJson(STORAGE_KEYS.orders, []),
     checkoutStep: "form", // "form" | "review" | "receipt"
-    formDraft: {
-      fullName: "",
-      phone: "",
-      department: "",
-      city: "",
-      address: "",
-      paymentMethod: "Nequi",
-      notes: "",
-    },
+    formDraft: mergeSavedDraft(),
     formErrors: {},
     latestOrder: null,
   };
@@ -265,6 +304,196 @@ if (typeof document !== "undefined") {
     showToast._timer = setTimeout(() => {
       banner.hidden = true;
     }, 3000);
+  }
+
+  function saveFormDraft() {
+    saveJson(STORAGE_KEYS.draft, state.formDraft);
+  }
+
+  function svgEl(tag, attrs = {}, children = []) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([k, v]) => {
+      node.setAttribute(k, String(v));
+    });
+    (Array.isArray(children) ? children : [children]).forEach((c) => {
+      if (c) node.appendChild(c);
+    });
+    return node;
+  }
+
+  function createStarSvg(className, fill) {
+    return svgEl(
+      "svg",
+      { class: className, viewBox: "0 0 24 24", "aria-hidden": "true" },
+      [
+        svgEl("path", {
+          d: "M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z",
+          fill,
+        }),
+      ]
+    );
+  }
+
+  function createLavenderSprigSvg(className, flipped = false) {
+    const transform = flipped ? "translate(90 0) scale(-1 1)" : "";
+    return svgEl(
+      "svg",
+      { class: className, viewBox: "0 0 90 120", "aria-hidden": "true" },
+      [
+        svgEl("g", transform ? { transform } : {}, [
+          svgEl("path", {
+            d: "M16 112 C22 76 38 44 68 14",
+            stroke: "#5E7B47",
+            "stroke-width": "2.6",
+            fill: "none",
+            "stroke-linecap": "round",
+          }),
+          svgEl("path", {
+            d: "M22 102 C10 88 10 68 20 58 C26 70 28 86 22 102 Z",
+            fill: "#7D9B5B",
+          }),
+          svgEl("path", {
+            d: "M28 96 C44 90 54 78 56 66 C42 70 32 82 28 96 Z",
+            fill: "#6F8E50",
+          }),
+          svgEl("ellipse", { cx: "36", cy: "48", rx: "5.5", ry: "9.5", transform: "rotate(-28 36 48)", fill: "#6D4EC2" }),
+          svgEl("ellipse", { cx: "45", cy: "37", rx: "5.5", ry: "9.5", transform: "rotate(-20 45 37)", fill: "#8464D6" }),
+          svgEl("ellipse", { cx: "56", cy: "26", rx: "5.2", ry: "9", transform: "rotate(-15 56 26)", fill: "#6D4EC2" }),
+          svgEl("ellipse", { cx: "66", cy: "17", rx: "4.5", ry: "7.5", transform: "rotate(22 66 17)", fill: "#8C6CE0" }),
+          svgEl("ellipse", { cx: "48", cy: "54", rx: "5.2", ry: "9", transform: "rotate(35 48 54)", fill: "#8464D6" }),
+          svgEl("ellipse", { cx: "58", cy: "41", rx: "5.2", ry: "9", transform: "rotate(38 58 41)", fill: "#6D4EC2" }),
+          svgEl("ellipse", { cx: "68", cy: "29", rx: "4.6", ry: "8", transform: "rotate(42 68 29)", fill: "#8C6CE0" }),
+        ]),
+      ]
+    );
+  }
+
+  function createLotusSvg(className) {
+    return svgEl(
+      "svg",
+      { class: className, viewBox: "0 0 130 100", "aria-hidden": "true" },
+      [
+        svgEl("path", { d: "M42 84 C20 82 10 66 12 46 C26 52 38 66 42 84 Z", fill: "#4C6E3B" }),
+        svgEl("path", { d: "M84 84 C106 82 118 68 118 52 C104 54 90 66 84 84 Z", fill: "#5B7E47" }),
+        svgEl("path", { d: "M58 84 C32 82 18 64 20 42 C38 48 52 64 58 84 Z", fill: "#F693B1" }),
+        svgEl("path", { d: "M72 84 C98 82 110 64 108 42 C92 48 78 64 72 84 Z", fill: "#F693B1" }),
+        svgEl("path", { d: "M64 86 C42 74 36 44 48 22 C60 36 66 60 64 86 Z", fill: "#FAA9C1" }),
+        svgEl("path", { d: "M66 86 C88 74 94 44 82 22 C70 36 64 60 66 86 Z", fill: "#F99DB8" }),
+        svgEl("path", { d: "M65 86 C52 60 54 32 65 14 C76 32 78 60 65 86 Z", fill: "#FBBBD0" }),
+        svgEl("ellipse", { cx: "65", cy: "75", rx: "12", ry: "6", fill: "#F5C242" }),
+        svgEl("circle", { cx: "58", cy: "71", r: "2.4", fill: "#FDE27E" }),
+        svgEl("circle", { cx: "65", cy: "69", r: "2.6", fill: "#FDE27E" }),
+        svgEl("circle", { cx: "72", cy: "71", r: "2.4", fill: "#FDE27E" }),
+      ]
+    );
+  }
+
+  function createHeartSvg(className) {
+    return svgEl(
+      "svg",
+      { class: className, viewBox: "0 0 28 24", "aria-hidden": "true" },
+      [
+        svgEl("path", {
+          d: "M14 21.5 C14 21.5 3.5 14.5 3.5 8.2 C3.5 4.9 6.1 2.5 9.1 2.5 C11.2 2.5 13 3.7 14 5.5 C15 3.7 16.8 2.5 18.9 2.5 C21.9 2.5 24.5 4.9 24.5 8.2 C24.5 14.5 14 21.5 14 21.5 Z",
+          fill: "none",
+          stroke: "#46347F",
+          "stroke-width": "2.2",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round",
+        }),
+      ]
+    );
+  }
+
+  function buildDedicationPreviewCard(dedication, options = {}) {
+    const liveIds = Boolean(options.liveIds);
+    const compact = Boolean(options.compact);
+
+    const toText = (dedication && dedication.to ? dedication.to : "").trim();
+    const msgText = dedication && dedication.message ? dedication.message : "";
+    const fromText = (dedication && dedication.from ? dedication.from : "").trim();
+
+    const toNode = el("p", {
+      id: liveIds ? "dedicationPreviewTo" : null,
+      className: `dedication-handwriting dedication-to-line${toText ? "" : " dedication-placeholder"}`,
+      textContent: toText ? `Para: ${toText}` : "Para: [Nombre del destinatario]",
+    });
+
+    const msgNode = el("p", {
+      id: liveIds ? "dedicationPreviewMsg" : null,
+      className: `dedication-handwriting dedication-message-text${msgText.trim() ? "" : " dedication-placeholder"}`,
+      textContent: msgText.trim() ? msgText : "[Tu mensaje personalizado aparecerá aquí]",
+    });
+
+    const fromNode = el("p", {
+      id: liveIds ? "dedicationPreviewFrom" : null,
+      className: `dedication-handwriting dedication-from-line${fromText ? "" : " dedication-placeholder"}`,
+      textContent: fromText ? `De: ${fromText}` : "De: [Tu nombre]",
+    });
+
+    const decorLayer = el("div", { className: "dedication-card-decor", "aria-hidden": "true" }, [
+      createLavenderSprigSvg("dedication-sprig-top-left", false),
+      createLotusSvg("dedication-lotus-bottom-left"),
+      createLavenderSprigSvg("dedication-sprig-bottom-right", true),
+      createStarSvg("dedication-star s-gold-left", "#F5A623"),
+      createStarSvg("dedication-star s-lavender-left", "#8C8CE8"),
+      createStarSvg("dedication-star s-pink-right", "#F678AE"),
+      createStarSvg("dedication-star s-violet-right", "#946AE8"),
+      createStarSvg("dedication-star s-blue-right", "#67B6EE"),
+    ]);
+
+    const topDivider = el("div", { className: "dedication-divider-row" }, [
+      el("span", { className: "dedication-divider-line" }),
+      createStarSvg("dedication-top-star", "#F5A623"),
+      el("span", { className: "dedication-divider-line" }),
+    ]);
+
+    const bottomDivider = el("div", { className: "dedication-divider-row" }, [
+      el("span", { className: "dedication-divider-line" }),
+      createHeartSvg("dedication-bottom-heart"),
+      el("span", { className: "dedication-divider-line" }),
+    ]);
+
+    return el(
+      "div",
+      {
+        className: `dedication-card-preview${compact ? " compact" : ""}`,
+        role: "region",
+        "aria-label": "Vista previa de tarjeta de dedicatoria LUMINAR",
+      },
+      [
+        decorLayer,
+        el("div", { className: "dedication-card-inner" }, [
+          topDivider,
+          toNode,
+          msgNode,
+          bottomDivider,
+          fromNode,
+        ]),
+      ]
+    );
+  }
+
+  function updateLiveDedicationPreviewNodes() {
+    const ded = state.formDraft.dedication;
+    const toNode = document.getElementById("dedicationPreviewTo");
+    const msgNode = document.getElementById("dedicationPreviewMsg");
+    const fromNode = document.getElementById("dedicationPreviewFrom");
+    if (toNode) {
+      const cleanTo = (ded.to || "").trim();
+      toNode.textContent = cleanTo ? `Para: ${cleanTo}` : "Para: [Nombre del destinatario]";
+      toNode.classList.toggle("dedication-placeholder", !cleanTo);
+    }
+    if (msgNode) {
+      const hasMsg = Boolean((ded.message || "").trim());
+      msgNode.textContent = hasMsg ? ded.message : "[Tu mensaje personalizado aparecerá aquí]";
+      msgNode.classList.toggle("dedication-placeholder", !hasMsg);
+    }
+    if (fromNode) {
+      const cleanFrom = (ded.from || "").trim();
+      fromNode.textContent = cleanFrom ? `De: ${cleanFrom}` : "De: [Tu nombre]";
+      fromNode.classList.toggle("dedication-placeholder", !cleanFrom);
+    }
   }
 
   function el(tag, attrs = {}, children = []) {
@@ -322,8 +551,18 @@ if (typeof document !== "undefined") {
     showToast("Colección Completa (5 velas · $70.000 COP) agregada");
   }
 
-  function bindAdaptiveVideoShell(video, shell, fallbackPortrait) {
+  function muteOtherVideos(exceptVideo) {
+    document.querySelectorAll("video").forEach((other) => {
+      if (other !== exceptVideo) {
+        other.muted = true;
+      }
+    });
+  }
+
+  function bindAdaptiveVideoShell(video, shell, fallbackPortrait, options = {}) {
     if (!video || !shell) return;
+    const { autoplayMuted = true } = options;
+
     const applyRatio = () => {
       const w = video.videoWidth;
       const h = video.videoHeight;
@@ -336,6 +575,83 @@ if (typeof document !== "undefined") {
     shell.style.aspectRatio = fallbackPortrait ? "9 / 16" : "16 / 9";
     if (video.readyState >= 1) applyRatio();
     video.addEventListener("loadedmetadata", applyRatio);
+
+    video.loop = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.setAttribute("playsinline", "");
+    video.setAttribute("webkit-playsinline", "");
+    video.setAttribute("loop", "");
+    video.setAttribute("autoplay", "");
+
+    const existingPill = shell.querySelector(".video-audio-pill");
+    const audioPill =
+      existingPill ||
+      el("button", {
+        type: "button",
+        className: "video-audio-pill",
+        "aria-label": "Activar o silenciar sonido del video",
+      });
+    if (!existingPill) {
+      shell.appendChild(audioPill);
+    }
+
+    const syncAudioUi = () => {
+      const isMuted = video.muted || video.volume === 0;
+      audioPill.textContent = isMuted ? "🔇 Sin audio · Toca para escuchar" : "🔊 Audio activo";
+      audioPill.classList.toggle("sound-on", !isMuted);
+      audioPill.setAttribute(
+        "aria-label",
+        isMuted ? "Activar sonido del video" : "Silenciar video"
+      );
+    };
+
+    const activateSound = () => {
+      muteOtherVideos(video);
+      video.muted = false;
+      video.volume = 1;
+      video.play().catch(() => {});
+      syncAudioUi();
+    };
+
+    audioPill.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (video.muted || video.volume === 0) {
+        activateSound();
+      } else {
+        video.muted = true;
+        syncAudioUi();
+      }
+    });
+
+    video.addEventListener("click", (e) => {
+      const rect = video.getBoundingClientRect();
+      const clickedControlsBar = rect.height > 80 && e.clientY > rect.bottom - 44;
+      if (!clickedControlsBar && (video.muted || video.volume === 0)) {
+        e.preventDefault();
+        activateSound();
+      }
+    });
+
+    video.addEventListener("volumechange", syncAudioUi);
+
+    if (autoplayMuted) {
+      video.defaultMuted = true;
+      video.muted = true;
+      video.setAttribute("muted", "");
+      syncAudioUi();
+      video.play().catch(() => {});
+    } else {
+      muteOtherVideos(video);
+      video.muted = false;
+      video.volume = 1;
+      syncAudioUi();
+      video.play().catch(() => {
+        video.muted = true;
+        syncAudioUi();
+        video.play().catch(() => {});
+      });
+    }
   }
 
   function openImageLightbox(src, titleText, altText) {
@@ -388,9 +704,6 @@ if (typeof document !== "undefined") {
         src: candle.photo,
         alt: `Vela artesanal LUMINAR aroma ${candle.name}`,
       };
-      if (candle.id === "lavanda_y_vainilla") {
-        imgAttrs.style = "object-position: 28% bottom;";
-      }
       const media = el("div", { className: "product-media", onClick: () => openProductDetail(candle) }, [
         el("img", imgAttrs),
       ]);
@@ -476,15 +789,10 @@ if (typeof document !== "undefined") {
               el("p", {
                 textContent:
                   candle.description ||
-                  "Espacio preparado para incorporar la descripción oficial de este aroma.",
+                  "Vela artesanal de 180 g · Cera vegetal, fragancia y aceites esenciales.",
               }),
             ]),
           ]),
-          el("img", {
-            src: candle.label,
-            alt: `Etiqueta oficial LUMINAR ${candle.name}`,
-            className: "aroma-row-label",
-          }),
         ]
       );
       list.appendChild(card);
@@ -538,11 +846,19 @@ if (typeof document !== "undefined") {
     if (historyEl) {
       historyEl.replaceChildren();
       const custom = state.config.brandHistory.trim();
+      const isOfficial = !custom;
       const paragraphs = custom
         ? custom.split(/\n+/).filter((p) => p.trim())
         : OFFICIAL_BRAND_STORY;
-      paragraphs.forEach((text) => {
-        historyEl.appendChild(el("p", { textContent: text }));
+      paragraphs.forEach((text, index) => {
+        const shouldBold =
+          (isOfficial && (index === 0 || index === paragraphs.length - 1)) ||
+          text.trim().toLowerCase() === "luminar: todo cambia, algo permanece.";
+        if (shouldBold) {
+          historyEl.appendChild(el("p", {}, [el("strong", { textContent: text })]));
+        } else {
+          historyEl.appendChild(el("p", { textContent: text }));
+        }
       });
     }
     const footerContact = document.getElementById("footerContactInfo");
@@ -581,13 +897,16 @@ if (typeof document !== "undefined") {
       mediaHolder.replaceChildren();
       if (candle.video && showVideo) {
         const video = el("video", {
+          autoplay: true,
+          loop: true,
           controls: true,
           playsinline: true,
+          preload: "auto",
           poster: candle.photo,
         });
         video.appendChild(el("source", { src: candle.video, type: "video/mp4" }));
         const shell = el("div", { className: "adaptive-video-shell" }, video);
-        bindAdaptiveVideoShell(video, shell, candle.videoPortrait);
+        bindAdaptiveVideoShell(video, shell, candle.videoPortrait, { autoplayMuted: false });
         mediaHolder.appendChild(shell);
       } else {
         mediaHolder.appendChild(
@@ -660,11 +979,8 @@ if (typeof document !== "undefined") {
         careList,
       ])
     );
-    body.appendChild(el("h3", { textContent: "Etiqueta original" }));
-    body.appendChild(el("img", { src: candle.label, alt: `Etiqueta ${candle.name}`, style: "border-radius: 14px; border: 1px solid #d8c9b4;" }));
-    body.appendChild(el("h3", { textContent: "Ingredientes y cuidados (etiqueta posterior)" }));
+    body.appendChild(el("h3", { textContent: "Ingredientes y cuidados" }));
     body.appendChild(el("p", { textContent: "Ingredientes: Cera vegetal, fragancia, aceites esenciales. Elaborado por Luminar · Pasto, Nariño." }));
-    body.appendChild(el("img", { src: "assets/etiqueta_reverso.png", alt: "Etiqueta posterior LUMINAR", style: "border-radius: 14px;" }));
     const ul = el("ul");
     CARE_TIPS.forEach((tip) => ul.appendChild(el("li", { textContent: tip })));
     body.appendChild(ul);
@@ -706,6 +1022,12 @@ if (typeof document !== "undefined") {
         })
       );
       body.appendChild(el("p", { textContent: `Método de pago: ${order.paymentMethod}` }));
+      if (order.dedication) {
+        body.appendChild(el("h3", { textContent: "Dedicatoria especial incluida" }));
+        body.appendChild(
+          buildDedicationPreviewCard(order.dedication, { compact: true })
+        );
+      }
       body.appendChild(
         el("button", {
           type: "button",
@@ -874,10 +1196,17 @@ if (typeof document !== "undefined") {
 
     if (state.checkoutStep === "review") {
       const d = state.formDraft;
+      const cleanDedication = normalizeOrderDedication(d.dedication);
       body.appendChild(el("h3", { textContent: "Resumen antes de confirmar" }));
       body.appendChild(el("p", { textContent: `Cliente: ${d.fullName} · Tel: ${d.phone}` }));
       body.appendChild(el("p", { textContent: `Entrega: ${d.address}, ${d.city}, ${d.department}` }));
       body.appendChild(el("p", { textContent: `Pago: ${d.paymentMethod} (Estado inicial: Pendiente de pago)` }));
+      if (cleanDedication) {
+        body.appendChild(el("h3", { textContent: "Tarjeta de dedicatoria" }));
+        body.appendChild(
+          buildDedicationPreviewCard(cleanDedication, { compact: true })
+        );
+      }
       body.appendChild(
         el("div", { style: "display:flex; gap:10px;" }, [
           el("button", {
@@ -918,6 +1247,7 @@ if (typeof document !== "undefined") {
     deptSelect.addEventListener("change", (e) => {
       state.formDraft.department = e.target.value;
       delete state.formErrors.department;
+      saveFormDraft();
     });
     form.appendChild(
       el("div", { className: "field-group" }, [
@@ -930,6 +1260,132 @@ if (typeof document !== "undefined") {
     form.appendChild(createInputField("Ciudad o municipio *", "city", "text", state.formDraft.city, state.formErrors.city));
     form.appendChild(createInputField("Dirección de entrega *", "address", "text", state.formDraft.address, state.formErrors.address));
     form.appendChild(createInputField("Notas adicionales (opcional)", "notes", "text", state.formDraft.notes, null));
+
+    // Dedicatoria especial (Gift card builder)
+    const ded = state.formDraft.dedication;
+    const dedicationSection = el("section", { className: "dedication-section" });
+    dedicationSection.appendChild(
+      el("div", { className: "dedication-prompt-head" }, [
+        el("span", { className: "dedication-eyebrow", textContent: "✦ Dedicatoria especial (opcional)" }),
+        el("h4", { className: "dedication-prompt-title", textContent: "¿Quieres enviar esta vela como regalo?" }),
+      ])
+    );
+
+    const toggleInput = el("input", {
+      id: "dedicationToggleInput",
+      type: "checkbox",
+      checked: Boolean(ded.enabled),
+    });
+    const toggleLabel = el(
+      "label",
+      {
+        for: "dedicationToggleInput",
+        className: `dedication-toggle-card${ded.enabled ? " active" : ""}`,
+      },
+      [
+        el("div", { className: "dedication-toggle-copy" }, [
+          el("strong", { textContent: "Agregar una dedicatoria" }),
+          el("span", {
+            textContent: "Personaliza tu tarjeta impresa con vista previa en tiempo real.",
+          }),
+        ]),
+        toggleInput,
+      ]
+    );
+    toggleInput.addEventListener("change", (e) => {
+      const isChecked = e.target.checked;
+      ded.enabled = isChecked;
+      if (isChecked && !ded.initialized) {
+        ded.initialized = true;
+        if (!ded.message) {
+          ded.message = DEFAULT_DEDICATION_MESSAGE;
+        }
+      }
+      saveFormDraft();
+      renderCartModal();
+    });
+    dedicationSection.appendChild(toggleLabel);
+
+    if (ded.enabled) {
+      const toInput = el("input", {
+        id: "dedicationToInput",
+        type: "text",
+        placeholder: "Ej. Sofía, Mamá, Carlos...",
+        value: ded.to || "",
+      });
+      toInput.addEventListener("input", (e) => {
+        ded.to = e.target.value;
+        saveFormDraft();
+        updateLiveDedicationPreviewNodes();
+      });
+
+      const fromInput = el("input", {
+        id: "dedicationFromInput",
+        type: "text",
+        placeholder: "Tu nombre o firma",
+        value: ded.from || "",
+      });
+      fromInput.addEventListener("input", (e) => {
+        ded.from = e.target.value;
+        saveFormDraft();
+        updateLiveDedicationPreviewNodes();
+      });
+
+      const msgTextarea = el("textarea", {
+        id: "dedicationMessageInput",
+        rows: 4,
+        placeholder: "Escribe libremente tu dedicatoria...",
+      });
+      msgTextarea.value = ded.message || "";
+      msgTextarea.addEventListener("input", (e) => {
+        ded.message = e.target.value;
+        saveFormDraft();
+        updateLiveDedicationPreviewNodes();
+      });
+
+      const clearBtn = el("button", {
+        type: "button",
+        className: "dedication-clear-btn",
+        textContent: "Limpiar mensaje",
+        onClick: () => {
+          ded.message = "";
+          msgTextarea.value = "";
+          saveFormDraft();
+          updateLiveDedicationPreviewNodes();
+          msgTextarea.focus();
+        },
+      });
+
+      const editor = el("div", { className: "dedication-editor" }, [
+        el("div", { className: "dedication-fields-row" }, [
+          el("div", { className: "field-group" }, [
+            el("label", { for: "dedicationToInput", textContent: "Para:" }),
+            toInput,
+          ]),
+          el("div", { className: "field-group" }, [
+            el("label", { for: "dedicationFromInput", textContent: "De:" }),
+            fromInput,
+          ]),
+        ]),
+        el("div", { className: "field-group" }, [
+          el("div", { className: "dedication-message-head" }, [
+            el("label", { for: "dedicationMessageInput", textContent: "Tu mensaje:" }),
+            clearBtn,
+          ]),
+          msgTextarea,
+        ]),
+        el("div", { className: "dedication-preview-wrap" }, [
+          el("span", {
+            className: "dedication-preview-caption",
+            textContent: "Vista previa en tiempo real de tu tarjeta LUMINAR:",
+          }),
+          buildDedicationPreviewCard(ded, { liveIds: true }),
+        ]),
+      ]);
+      dedicationSection.appendChild(editor);
+    }
+
+    form.appendChild(dedicationSection);
 
     const paymentInfoNequi =
       state.config.nequiNumber && state.config.nequiHolder
@@ -948,6 +1404,7 @@ if (typeof document !== "undefined") {
           className: `payment-card${selected ? " selected" : ""}`,
           onClick: () => {
             state.formDraft.paymentMethod = method;
+            saveFormDraft();
             renderCartModal();
           },
         },
@@ -1002,6 +1459,7 @@ if (typeof document !== "undefined") {
     input.addEventListener("input", (e) => {
       state.formDraft[key] = e.target.value;
       delete state.formErrors[key];
+      saveFormDraft();
     });
     return el("div", { className: "field-group" }, [
       el("label", { for: `field_${key}`, textContent: labelText }),
@@ -1014,6 +1472,7 @@ if (typeof document !== "undefined") {
     const d = state.formDraft;
     const now = new Date();
     const orderNumber = "LUM-" + String(now.getTime()).slice(-6);
+    const dedication = normalizeOrderDedication(d.dedication);
     const order = {
       orderNumber,
       createdAt: now.toLocaleString("es-CO"),
@@ -1023,6 +1482,7 @@ if (typeof document !== "undefined") {
       city: d.city.trim(),
       address: d.address.trim(),
       notes: d.notes.trim(),
+      dedication,
       paymentMethod: d.paymentMethod,
       items: summary.items.map((i) => ({
         name: i.candle.name,
@@ -1040,15 +1500,8 @@ if (typeof document !== "undefined") {
     saveJson(STORAGE_KEYS.orders, state.orders);
     state.cart = {};
     saveJson(STORAGE_KEYS.cart, state.cart);
-    state.formDraft = {
-      fullName: "",
-      phone: "",
-      department: "",
-      city: "",
-      address: "",
-      paymentMethod: "Nequi",
-      notes: "",
-    };
+    state.formDraft = createDefaultFormDraft();
+    saveFormDraft();
     state.latestOrder = order;
     state.checkoutStep = "receipt";
     renderCatalog();
@@ -1063,6 +1516,15 @@ if (typeof document !== "undefined") {
       .join("\n");
     const shipping =
       order.shippingFeeCop !== null ? formatCop(order.shippingFeeCop) : "Por confirmar";
+    const dedicationLines = order.dedication
+      ? [
+          "",
+          "Dedicatoria especial:",
+          order.dedication.to ? `Para: ${order.dedication.to}` : null,
+          order.dedication.message ? `Mensaje: ${order.dedication.message}` : null,
+          order.dedication.from ? `De: ${order.dedication.from}` : null,
+        ]
+      : [];
     return [
       `PEDIDO ${order.orderNumber} — LUMINAR`,
       `Estado: ${order.status}`,
@@ -1082,6 +1544,7 @@ if (typeof document !== "undefined") {
       `Dirección: ${order.address}, ${order.city}, ${order.department}`,
       `Método de pago: ${order.paymentMethod}`,
       order.notes ? `Notas: ${order.notes}` : null,
+      ...dedicationLines,
     ]
       .filter((line) => line !== null)
       .join("\n");
@@ -1164,6 +1627,12 @@ if (typeof document !== "undefined") {
             el("span", {
               textContent: `Productos: ${formatCop(o.productsTotalCop)} · ${o.paymentMethod}`,
             }),
+            o.dedication
+              ? el("span", {
+                  style: "font-size:0.84rem; color:#46347f; font-weight:600;",
+                  textContent: `✦ Dedicatoria: ${o.dedication.to ? `Para ${o.dedication.to} · ` : ""}${o.dedication.message || ""}${o.dedication.from ? ` (De: ${o.dedication.from})` : ""}`,
+                })
+              : null,
           ])
         );
       });
@@ -1203,6 +1672,11 @@ if (typeof document !== "undefined") {
       document.getElementById("heroPhotoTab").classList.remove("active");
       document.getElementById("heroPhotoView").hidden = true;
       document.getElementById("heroVideoView").hidden = false;
+      const heroVid = document.getElementById("heroVideoEl");
+      if (heroVid) {
+        heroVid.muted = true;
+        heroVid.play().catch(() => {});
+      }
     });
 
     document.getElementById("packagingFullBtn").addEventListener("click", () => {
@@ -1270,5 +1744,13 @@ if (typeof document !== "undefined") {
 }
 
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { calculateCartSummary, LUMINAR_PRICES, CANDLES };
+  module.exports = {
+    calculateCartSummary,
+    LUMINAR_PRICES,
+    CANDLES,
+    OFFICIAL_BRAND_STORY,
+    DEFAULT_DEDICATION_MESSAGE,
+    createDefaultFormDraft,
+    normalizeOrderDedication,
+  };
 }

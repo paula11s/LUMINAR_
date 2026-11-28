@@ -3,8 +3,10 @@ package com.example
 import com.example.domain.model.CandleId
 import com.example.domain.model.CartCalculator
 import com.example.domain.model.LuminarCatalog
+import com.example.ui.state.CheckoutFormState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,5 +87,43 @@ class CartCalculatorTest {
         assertEquals(10_000, summary.collectionDiscountCop)
         assertEquals(155_000, summary.productsTotalCop)
         assertEquals(165_000, summary.grandTotalCop)
+    }
+
+    @Test
+    fun dedicationNormalization_handlesDisabledAndCustomFreeText() {
+        val disabled = CheckoutFormState(
+            isGiftDedicationEnabled = false,
+            dedicationTo = "Sofía",
+            dedicationMessage = "Feliz cumpleaños"
+        )
+        assertNull(disabled.normalizedDedicationOrNull())
+
+        val blankEnabled = CheckoutFormState(
+            isGiftDedicationEnabled = true,
+            dedicationTo = "   ",
+            dedicationMessage = "   ",
+            dedicationFrom = ""
+        )
+        assertNull(blankEnabled.normalizedDedicationOrNull())
+
+        val custom = CheckoutFormState(
+            isGiftDedicationEnabled = true,
+            dedicationTo = "  Sofía  ",
+            dedicationMessage = "  Gracias por tu amistad  ",
+            dedicationFrom = "  Mateo "
+        )
+        val result = custom.normalizedDedicationOrNull()
+        assertNotNull(result)
+        assertEquals("Sofía", result?.to)
+        assertEquals("Gracias por tu amistad", result?.message)
+        assertEquals("Mateo", result?.from)
+    }
+
+    @Test
+    fun officialStoryAndDefaultDedication_matchBrandRequirements() {
+        assertEquals(6, LuminarCatalog.officialStoryParagraphs.size)
+        assertTrue(LuminarCatalog.officialStoryParagraphs.first().startsWith("LUMINAR nació en Pasto, Nariño"))
+        assertEquals("LUMINAR: todo cambia, algo permanece.", LuminarCatalog.officialStoryParagraphs.last())
+        assertTrue(LuminarCatalog.DEFAULT_DEDICATION_MESSAGE.contains("Que esta vela ilumine tus días"))
     }
 }

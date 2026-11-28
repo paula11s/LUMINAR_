@@ -20,6 +20,10 @@ val LuminarBodyFontFamily = FontFamily(
     Font(R.font.signika, FontWeight.Bold)
 )
 
+val LuminarHandwritingFontFamily = FontFamily(
+    Font(R.font.patrick_hand, FontWeight.Normal)
+)
+
 val Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = LuminarDisplayFontFamily,

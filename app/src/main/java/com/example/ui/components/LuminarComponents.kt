@@ -67,6 +67,7 @@ import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -761,7 +762,7 @@ fun CandleDetailBottomSheet(
                         videoRes = videoRes,
                         posterRes = product.photoRes,
                         contentDescription = "Presentación oficial en video de la vela LUMINAR ${product.name}",
-                        startMuted = true,
+                        startMuted = false,
                         modifier = Modifier
                             .then(
                                 if (isPortrait) Modifier.widthIn(max = 260.dp) else Modifier.fillMaxWidth()
@@ -817,24 +818,6 @@ fun CandleDetailBottomSheet(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            Text(
-                text = "Etiqueta original del producto",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Image(
-                painter = painterResource(id = product.labelRes),
-                contentDescription = "Etiqueta oficial LUMINAR ${product.name}",
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(16.dp))
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             Surface(
                 color = LuminarSand.copy(alpha = 0.55f),
                 shape = RoundedCornerShape(16.dp),
@@ -842,7 +825,7 @@ fun CandleDetailBottomSheet(
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
-                        text = "Información declarada en etiqueta",
+                        text = "Ingredientes y cuidados",
                         style = MaterialTheme.typography.titleSmall,
                         color = LuminarInk
                     )
@@ -874,17 +857,8 @@ fun CandleDetailBottomSheet(
                             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
                     )
                     Spacer(modifier = Modifier.height(10.dp))
-                    Image(
-                        painter = painterResource(id = R.drawable.etiqueta_reverso),
-                        contentDescription = "Etiqueta de advertencias e ingredientes LUMINAR",
-                        contentScale = ContentScale.FillWidth,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Cuidados indicados en etiqueta:",
+                        text = "Cuidados recomendados:",
                         style = MaterialTheme.typography.labelLarge,
                         color = LuminarInk
                     )
@@ -958,7 +932,7 @@ fun LuminarFeedVideoCard(
     accentColor: Color,
     modifier: Modifier = Modifier
 ) {
-    val isActive = activeVideoKey == videoKey
+    val isSoundActive = activeVideoKey == videoKey
     val isPortrait = aspectRatio < 1f
 
     Card(
@@ -998,58 +972,15 @@ fun LuminarFeedVideoCard(
                     .then(if (isPortrait) Modifier.widthIn(max = 260.dp) else Modifier.fillMaxWidth())
                     .aspectRatio(aspectRatio)
 
-                if (isActive) {
-                    LuminarVideoPlayer(
-                        videoRes = videoRes,
-                        posterRes = posterRes,
-                        contentDescription = title,
-                        startMuted = false,
-                        modifier = frameModifier
-                    )
-                } else {
-                    Box(
-                        modifier = frameModifier
-                            .clip(RoundedCornerShape(20.dp))
-                            .border(1.dp, accentColor.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
-                            .clickable { onActivate(videoKey) }
-                            .testTag("play_feed_video_$videoKey")
-                    ) {
-                        Image(
-                            painter = painterResource(id = posterRes),
-                            contentDescription = title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(Color.Black.copy(alpha = 0.28f))
-                        )
-                        Surface(
-                            color = LuminarVioletDeep.copy(alpha = 0.9f),
-                            shape = RoundedCornerShape(50),
-                            border = BorderStroke(1.dp, LuminarGold.copy(alpha = 0.8f)),
-                            modifier = Modifier.align(Alignment.Center)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
-                                    contentDescription = "Reproducir $title",
-                                    tint = LuminarGold
-                                )
-                                Text(
-                                    text = "Reproducir video",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = LuminarCream
-                                )
-                            }
-                        }
-                    }
-                }
+                LuminarVideoPlayer(
+                    videoRes = videoRes,
+                    posterRes = posterRes,
+                    contentDescription = title,
+                    startMuted = true,
+                    externalMutedState = !isSoundActive,
+                    onDirectActivateSound = { onActivate(videoKey) },
+                    modifier = frameModifier.testTag("play_feed_video_$videoKey")
+                )
             }
         }
     }
@@ -1061,14 +992,32 @@ fun LuminarVideoPlayer(
     @DrawableRes posterRes: Int,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    startMuted: Boolean = true
+    startMuted: Boolean = true,
+    externalMutedState: Boolean? = null,
+    onDirectActivateSound: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
     var isPlaying by remember(videoRes) { mutableStateOf(true) }
-    var isMuted by remember(videoRes) { mutableStateOf(startMuted) }
+    var isMuted by remember(videoRes) { mutableStateOf(externalMutedState ?: startMuted) }
     var isSurfaceReady by remember(videoRes) { mutableStateOf(false) }
 
     val mediaPlayer = remember(videoRes) { MediaPlayer() }
+
+    LaunchedEffect(externalMutedState) {
+        if (externalMutedState != null) {
+            isMuted = externalMutedState
+            val vol = if (externalMutedState) 0f else 1f
+            runCatching {
+                if (isSurfaceReady) {
+                    mediaPlayer.setVolume(vol, vol)
+                    if (!externalMutedState && !mediaPlayer.isPlaying) {
+                        mediaPlayer.start()
+                        isPlaying = true
+                    }
+                }
+            }
+        }
+    }
 
     DisposableEffect(videoRes) {
         onDispose {
@@ -1086,6 +1035,31 @@ fun LuminarVideoPlayer(
             .clip(RoundedCornerShape(20.dp))
             .background(Color.Black)
             .border(1.dp, LuminarViolet.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+            .clickable {
+                if (isMuted) {
+                    isMuted = false
+                    onDirectActivateSound?.invoke()
+                    runCatching {
+                        if (isSurfaceReady) {
+                            mediaPlayer.setVolume(1f, 1f)
+                            if (!mediaPlayer.isPlaying) {
+                                mediaPlayer.start()
+                                isPlaying = true
+                            }
+                        }
+                    }
+                } else if (isSurfaceReady) {
+                    runCatching {
+                        if (mediaPlayer.isPlaying) {
+                            mediaPlayer.pause()
+                            isPlaying = false
+                        } else {
+                            mediaPlayer.start()
+                            isPlaying = true
+                        }
+                    }
+                }
+            }
     ) {
         Image(
             painter = painterResource(id = posterRes),
@@ -1140,6 +1114,38 @@ fun LuminarVideoPlayer(
             }
         )
 
+        Surface(
+            color = if (isMuted) Color.Black.copy(alpha = 0.68f) else LuminarViolet.copy(alpha = 0.9f),
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, if (isMuted) LuminarCream.copy(alpha = 0.35f) else LuminarGold),
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(10.dp)
+                .clickable {
+                    if (isMuted) {
+                        isMuted = false
+                        onDirectActivateSound?.invoke()
+                        runCatching {
+                            mediaPlayer.setVolume(1f, 1f)
+                            if (isSurfaceReady && !mediaPlayer.isPlaying) {
+                                mediaPlayer.start()
+                                isPlaying = true
+                            }
+                        }
+                    } else {
+                        isMuted = true
+                        runCatching { mediaPlayer.setVolume(0f, 0f) }
+                    }
+                }
+        ) {
+            Text(
+                text = if (isMuted) "Sin audio · Toca para escuchar" else "Audio activo",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (isMuted) LuminarCream else LuminarGold,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+            )
+        }
+
         Row(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -1183,6 +1189,9 @@ fun LuminarVideoPlayer(
                 IconButton(
                     onClick = {
                         isMuted = !isMuted
+                        if (!isMuted) {
+                            onDirectActivateSound?.invoke()
+                        }
                         val vol = if (isMuted) 0f else 1f
                         runCatching { mediaPlayer.setVolume(vol, vol) }
                     },

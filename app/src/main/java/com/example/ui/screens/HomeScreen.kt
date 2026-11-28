@@ -2,15 +2,17 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,12 +61,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -114,6 +121,7 @@ fun HomeScreen(
     val idxPromo = 6
     val idxPhilosophy = 7
     val idxFaq = 8
+    val idxSocial = 9
 
     BoxWithConstraints(
         modifier = modifier
@@ -141,7 +149,8 @@ fun HomeScreen(
                     idxAromas = idxAromas,
                     idxPromo = idxPromo,
                     idxPhilosophy = idxPhilosophy,
-                    idxFaq = idxFaq
+                    idxFaq = idxFaq,
+                    idxSocial = idxSocial
                 )
             }
 
@@ -220,8 +229,8 @@ fun HomeScreen(
             item {
                 SectionHeader(
                     eyebrow = "Conoce nuestros aromas",
-                    title = "Identidad en cada etiqueta",
-                    subtitle = "Fotografías y etiquetas originales LUMINAR. Los espacios sin descripción aguardan confirmación oficial.",
+                    title = "Aromas pensados para cada momento",
+                    subtitle = "Explora la colección en video y siente la calidez de cada aroma artesanal LUMINAR.",
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -306,7 +315,14 @@ fun HomeScreen(
                 )
             }
 
-            // G. Pie de Página (Footer)
+            // G. Comunidad y Redes Sociales (No clicable / Informativo)
+            item {
+                SocialCommunitySection(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // H. Pie de Página (Footer)
             item {
                 LuminarFooterSection(
                     storeConfig = storeConfig,
@@ -320,6 +336,7 @@ fun HomeScreen(
                     idxPromo = idxPromo,
                     idxPhilosophy = idxPhilosophy,
                     idxFaq = idxFaq,
+                    idxSocial = idxSocial,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
@@ -334,7 +351,8 @@ private fun SectionQuickNavBar(
     idxAromas: Int,
     idxPromo: Int,
     idxPhilosophy: Int,
-    idxFaq: Int
+    idxFaq: Int,
+    idxSocial: Int
 ) {
     val scrollState = rememberScrollState()
     Row(
@@ -348,8 +366,9 @@ private fun SectionQuickNavBar(
             "Colección" to idxCollection,
             "Aromas" to idxAromas,
             "Promoción" to idxPromo,
-            "Filosofía" to idxPhilosophy,
-            "Preguntas" to idxFaq
+            "Historia" to idxPhilosophy,
+            "Preguntas" to idxFaq,
+            "Redes" to idxSocial
         )
         sections.forEach { (label, idx) ->
             FilterChip(
@@ -395,64 +414,28 @@ private fun HeroBannerSection(
                         videoRes = R.raw.video_vela_citricos,
                         posterRes = R.drawable.foto_vela_citricos,
                         contentDescription = "Enciende LUMINAR — Transforma tu espacio",
-                        startMuted = false,
+                        startMuted = true,
                         modifier = Modifier
                             .widthIn(max = 260.dp)
                             .aspectRatio(9f / 16f)
                     )
                 }
             } else {
-                Box(
+                Image(
+                    painter = painterResource(id = R.drawable.banner_luminar_hero),
+                    contentDescription = "Banner oficial LUMINAR · Todo cambia, algo permanece · Enciende momentos, transforma espacios",
+                    contentScale = ContentScale.FillWidth,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 250.dp, max = 330.dp)
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.foto_hero_coleccion),
-                        contentDescription = "Colección completa de velas artesanales LUMINAR",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Color.Transparent,
-                                        LuminarVioletDeep.copy(alpha = 0.72f)
-                                    )
-                                )
-                            )
-                    )
-                    Surface(
-                        color = LuminarCream.copy(alpha = 0.94f),
-                        shape = RoundedCornerShape(50),
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(16.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            LuminarStarIsotipo(color = LuminarViolet, size = 14.dp)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "Velas artesanales · 180 g",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = LuminarVioletDeep
-                            )
-                        }
-                    }
-                }
+                        .aspectRatio(2560f / 960f)
+                        .clickable { onDiscoverClick() }
+                )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -464,10 +447,10 @@ private fun HeroBannerSection(
                         .testTag("hero_mode_photo")
                 ) {
                     Text(
-                        text = "Colección",
+                        text = "Banner colección",
                         style = MaterialTheme.typography.labelMedium,
                         color = if (!showHeroVideo) Color.White else LuminarInk,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -479,10 +462,10 @@ private fun HeroBannerSection(
                         .testTag("hero_mode_video")
                 ) {
                     Text(
-                        text = "Transforma tu espacio (Video)",
+                        text = "Video · Transforma tu espacio",
                         style = MaterialTheme.typography.labelMedium,
                         color = if (showHeroVideo) Color.White else LuminarInk,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp)
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                     )
                 }
             }
@@ -490,39 +473,10 @@ private fun HeroBannerSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.logo_luminar_principal),
-                    contentDescription = "Logotipo oficial LUMINAR",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier
-                        .height(54.dp)
-                        .fillMaxWidth(0.65f)
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(
-                    text = LuminarCatalog.SLOGAN.uppercase(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = LuminarCatalog.HERO_MESSAGE,
-                    style = MaterialTheme.typography.displayMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = "Calidez, tranquilidad, bienestar y conexión con los pequeños momentos cotidianos.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(18.dp))
                 Button(
                     onClick = onDiscoverClick,
                     modifier = Modifier
@@ -536,7 +490,7 @@ private fun HeroBannerSection(
                     )
                 ) {
                     Text(
-                        text = "Descubre nuestras velas",
+                        text = "Descubre los cinco aromas",
                         style = MaterialTheme.typography.titleMedium
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -595,23 +549,13 @@ private fun AromaShowcaseRowCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = product.labelDescription
-                        ?: "Descripción del aroma preparada para incorporar cuando esté disponible.",
+                        ?: "Vela artesanal de 180 g · Cera vegetal, fragancia y aceites esenciales.",
                     style = MaterialTheme.typography.bodySmall,
                     color = if (product.labelDescription != null) {
                         MaterialTheme.colorScheme.onSurface
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     }
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Image(
-                    painter = painterResource(id = product.labelRes),
-                    contentDescription = "Etiqueta LUMINAR ${product.name}",
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 68.dp)
-                        .clip(RoundedCornerShape(10.dp))
                 )
             }
         }
@@ -716,25 +660,28 @@ private fun PhilosophySection(
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = "Nuestra historia",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary
+                Column(modifier = Modifier.padding(16.dp)) {
+                    SectionHeader(
+                        eyebrow = "LUMINAR · Todo cambia, algo permanece",
+                        title = "Nuestra historia"
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    val paragraphs = if (customBrandHistory.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(10.dp))
+                    val isOfficial = customBrandHistory.isBlank()
+                    val paragraphs = if (!isOfficial) {
                         customBrandHistory.split("\n").filter { it.isNotBlank() }
                     } else {
                         LuminarCatalog.officialStoryParagraphs
                     }
-                    paragraphs.forEach { paragraph ->
+                    paragraphs.forEachIndexed { index, paragraph ->
+                        val isBold = (isOfficial && (index == 0 || index == paragraphs.lastIndex)) ||
+                            paragraph.trim().equals("LUMINAR: todo cambia, algo permanece.", ignoreCase = true)
                         Text(
                             text = paragraph,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = LuminarInk
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = if (isBold) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isBold && index == paragraphs.lastIndex) LuminarViolet else LuminarInk
                         )
-                        Spacer(modifier = Modifier.height(6.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -828,6 +775,273 @@ private fun FaqSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SocialCommunitySection(
+    modifier: Modifier = Modifier
+) {
+    val channels = remember {
+        listOf(
+            SocialChannelSpec("Instagram", "@luminar.velas", SocialPlatformKind.INSTAGRAM),
+            SocialChannelSpec("Facebook", "LUMINAR Velas Artesanales", SocialPlatformKind.FACEBOOK),
+            SocialChannelSpec("TikTok", "@luminar.velas", SocialPlatformKind.TIKTOK),
+            SocialChannelSpec("YouTube", "LUMINAR Velas", SocialPlatformKind.YOUTUBE)
+        )
+    }
+    val highlights = remember {
+        listOf(
+            "Nuevos aromas y colecciones",
+            "Promociones y descuentos especiales",
+            "Lanzamientos de productos",
+            "Ideas para reutilizar tus envases",
+            "Mundo de las velas artesanales"
+        )
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("social_community_section"),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+        border = BorderStroke(1.dp, LuminarViolet.copy(alpha = 0.25f))
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(
+                            Color(0xFFFFFDF9),
+                            Color(0xFFF6EEFA),
+                            LuminarCream
+                        )
+                    )
+                )
+                .padding(22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Surface(
+                color = LuminarVioletSoft,
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.dp, LuminarViolet.copy(alpha = 0.2f))
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    LuminarStarIsotipo(color = LuminarViolet, size = 14.dp)
+                    Text(
+                        text = "Conecta con LUMINAR",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = LuminarVioletDeep
+                    )
+                }
+            }
+
+            Text(
+                text = "¡Sigamos iluminando juntos!",
+                style = MaterialTheme.typography.displayMedium,
+                color = LuminarVioletDeep,
+                textAlign = TextAlign.Center
+            )
+
+            Text(
+                text = "Síguenos en nuestras redes sociales y descubre nuevos aromas, lanzamientos, promociones especiales e ideas para darle una nueva vida a tus envases.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = LuminarMutedInk,
+                textAlign = TextAlign.Center
+            )
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                channels.forEach { channel ->
+                    // Tarjeta puramente informativa (no clicable y sin enlaces externos)
+                    Surface(
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(18.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                        ) {
+                            SocialPlatformIcon(kind = channel.kind)
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = channel.platform.uppercase(),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = LuminarMutedInk
+                                )
+                                Text(
+                                    text = channel.handle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = LuminarVioletDeep
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                highlights.forEach { item ->
+                    Surface(
+                        color = Color.White.copy(alpha = 0.9f),
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Text(
+                            text = "✦ $item",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LuminarInk,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = "Canales previstos de LUMINAR · Próximamente activos para compartir novedades y comunidad.",
+                style = MaterialTheme.typography.bodySmall,
+                color = LuminarMutedInk,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+private enum class SocialPlatformKind {
+    INSTAGRAM,
+    FACEBOOK,
+    TIKTOK,
+    YOUTUBE
+}
+
+private data class SocialChannelSpec(
+    val platform: String,
+    val handle: String,
+    val kind: SocialPlatformKind
+)
+
+@Composable
+private fun SocialPlatformIcon(
+    kind: SocialPlatformKind,
+    modifier: Modifier = Modifier
+) {
+    val bgBrush = when (kind) {
+        SocialPlatformKind.INSTAGRAM -> Brush.linearGradient(
+            colors = listOf(Color(0xFFF58529), Color(0xFFDD2A7B), Color(0xFF8134AF))
+        )
+        SocialPlatformKind.FACEBOOK -> Brush.linearGradient(
+            colors = listOf(Color(0xFF3B5998), Color(0xFF1877F2))
+        )
+        SocialPlatformKind.TIKTOK -> Brush.linearGradient(
+            colors = listOf(Color(0xFF25203A), Color(0xFF111111))
+        )
+        SocialPlatformKind.YOUTUBE -> Brush.linearGradient(
+            colors = listOf(Color(0xFFE62117), Color(0xFFB8140D))
+        )
+    }
+
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(bgBrush),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.size(22.dp)) {
+            val w = size.width
+            val h = size.height
+            when (kind) {
+                SocialPlatformKind.INSTAGRAM -> {
+                    drawRoundRect(
+                        color = Color.White,
+                        topLeft = Offset(w * 0.12f, h * 0.12f),
+                        size = Size(w * 0.76f, h * 0.76f),
+                        cornerRadius = CornerRadius(w * 0.22f, h * 0.22f),
+                        style = Stroke(width = w * 0.1f)
+                    )
+                    drawCircle(
+                        color = Color.White,
+                        radius = w * 0.19f,
+                        center = Offset(w * 0.5f, h * 0.5f),
+                        style = Stroke(width = w * 0.1f)
+                    )
+                    drawCircle(
+                        color = Color.White,
+                        radius = w * 0.06f,
+                        center = Offset(w * 0.72f, h * 0.28f)
+                    )
+                }
+                SocialPlatformKind.FACEBOOK -> {
+                    val path = Path().apply {
+                        moveTo(w * 0.62f, h * 0.88f)
+                        lineTo(w * 0.62f, h * 0.54f)
+                        lineTo(w * 0.75f, h * 0.54f)
+                        lineTo(w * 0.78f, h * 0.38f)
+                        lineTo(w * 0.62f, h * 0.38f)
+                        lineTo(w * 0.62f, h * 0.29f)
+                        cubicTo(w * 0.62f, h * 0.22f, w * 0.66f, h * 0.2f, w * 0.78f, h * 0.2f)
+                        lineTo(w * 0.78f, h * 0.08f)
+                        cubicTo(w * 0.6f, h * 0.06f, w * 0.45f, h * 0.12f, w * 0.45f, h * 0.28f)
+                        lineTo(w * 0.45f, h * 0.38f)
+                        lineTo(w * 0.31f, h * 0.38f)
+                        lineTo(w * 0.31f, h * 0.54f)
+                        lineTo(w * 0.45f, h * 0.54f)
+                        lineTo(w * 0.45f, h * 0.88f)
+                        close()
+                    }
+                    drawPath(path = path, color = Color.White)
+                }
+                SocialPlatformKind.TIKTOK -> {
+                    drawCircle(
+                        color = Color.White,
+                        radius = w * 0.2f,
+                        center = Offset(w * 0.38f, h * 0.68f),
+                        style = Stroke(width = w * 0.12f)
+                    )
+                    drawLine(
+                        color = Color.White,
+                        start = Offset(w * 0.52f, h * 0.68f),
+                        end = Offset(w * 0.52f, h * 0.16f),
+                        strokeWidth = w * 0.12f,
+                        cap = StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Color.White,
+                        start = Offset(w * 0.52f, h * 0.18f),
+                        end = Offset(w * 0.78f, h * 0.32f),
+                        strokeWidth = w * 0.12f,
+                        cap = StrokeCap.Round
+                    )
+                }
+                SocialPlatformKind.YOUTUBE -> {
+                    val path = Path().apply {
+                        moveTo(w * 0.34f, h * 0.24f)
+                        lineTo(w * 0.78f, h * 0.5f)
+                        lineTo(w * 0.34f, h * 0.76f)
+                        close()
+                    }
+                    drawPath(path = path, color = Color.White)
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun LuminarFooterSection(
     storeConfig: StoreConfig,
@@ -839,6 +1053,7 @@ private fun LuminarFooterSection(
     idxPromo: Int,
     idxPhilosophy: Int,
     idxFaq: Int,
+    idxSocial: Int,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -886,8 +1101,9 @@ private fun LuminarFooterSection(
                     FooterLink("Promoción especial") { onNavigateToSection(idxPromo) }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    FooterLink("Nuestra filosofía") { onNavigateToSection(idxPhilosophy) }
+                    FooterLink("Nuestra historia") { onNavigateToSection(idxPhilosophy) }
                     FooterLink("Preguntas frecuentes") { onNavigateToSection(idxFaq) }
+                    FooterLink("Conecta con LUMINAR") { onNavigateToSection(idxSocial) }
                     FooterLink("Ir al carrito") { onNavigateToCart() }
                 }
             }

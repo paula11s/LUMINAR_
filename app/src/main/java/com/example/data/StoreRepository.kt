@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.domain.model.CandleId
+import com.example.domain.model.GiftDedication
 import com.example.domain.model.OrderItemSnapshot
 import com.example.domain.model.OrderRecord
 import com.example.domain.model.OrderStatus
@@ -17,6 +18,21 @@ import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class CheckoutDraft(
+    val fullName: String = "",
+    val phone: String = "",
+    val department: String = "",
+    val city: String = "",
+    val address: String = "",
+    val paymentMethod: PaymentMethod = PaymentMethod.NEQUI,
+    val notes: String = "",
+    val isGiftDedicationEnabled: Boolean = false,
+    val dedicationInitialized: Boolean = false,
+    val dedicationTo: String = "",
+    val dedicationMessage: String = "",
+    val dedicationFrom: String = ""
+)
+
 private val Context.luminarDataStore: DataStore<Preferences> by preferencesDataStore(name = "luminar_store_prefs")
 
 class StoreRepository(private val context: Context) {
@@ -25,6 +41,7 @@ class StoreRepository(private val context: Context) {
         val CART_JSON = stringPreferencesKey("cart_quantities_json")
         val STORE_CONFIG_JSON = stringPreferencesKey("store_config_json")
         val ORDERS_JSON = stringPreferencesKey("local_orders_json")
+        val CHECKOUT_DRAFT_JSON = stringPreferencesKey("checkout_draft_json")
     }
 
     val cartQuantitiesFlow: Flow<Map<CandleId, Int>> = context.luminarDataStore.data.map { prefs ->
@@ -39,6 +56,10 @@ class StoreRepository(private val context: Context) {
         decodeOrders(prefs[Keys.ORDERS_JSON])
     }
 
+    val checkoutDraftFlow: Flow<CheckoutDraft> = context.luminarDataStore.data.map { prefs ->
+        decodeDraft(prefs[Keys.CHECKOUT_DRAFT_JSON])
+    }
+
     suspend fun saveCartQuantities(quantities: Map<CandleId, Int>) {
         context.luminarDataStore.edit { prefs ->
             prefs[Keys.CART_JSON] = encodeCart(quantities)
@@ -48,6 +69,12 @@ class StoreRepository(private val context: Context) {
     suspend fun saveStoreConfig(config: StoreConfig) {
         context.luminarDataStore.edit { prefs ->
             prefs[Keys.STORE_CONFIG_JSON] = encodeConfig(config)
+        }
+    }
+
+    suspend fun saveCheckoutDraft(draft: CheckoutDraft) {
+        context.luminarDataStore.edit { prefs ->
+            prefs[Keys.CHECKOUT_DRAFT_JSON] = encodeDraft(draft)
         }
     }
 
@@ -160,6 +187,18 @@ class StoreRepository(private val context: Context) {
                     put("paymentMethod", order.paymentMethod.name)
                     put("status", order.status.name)
                     put("notes", order.notes)
+                    if (order.dedication != null) {
+                        put(
+                            "dedication",
+                            JSONObject().apply {
+                                put("to", order.dedication.to)
+                                put("message", order.dedication.message)
+                                put("from", order.dedication.from)
+                            }
+                        )
+                    } else {
+                        put("dedication", JSONObject.NULL)
+                    }
                 }
             )
         }
@@ -200,6 +239,17 @@ class StoreRepository(private val context: Context) {
                         OrderStatus.valueOf(obj.optString("status"))
                     }.getOrDefault(OrderStatus.PENDIENTE_DE_PAGO)
 
+                    val dedicationObj = obj.optJSONObject("dedication")
+                    val dedication = if (dedicationObj != null) {
+                        GiftDedication(
+                            to = dedicationObj.optString("to", ""),
+                            message = dedicationObj.optString("message", ""),
+                            from = dedicationObj.optString("from", "")
+                        )
+                    } else {
+                        null
+                    }
+
                     add(
                         OrderRecord(
                             orderNumber = obj.getString("orderNumber"),
@@ -217,13 +267,57 @@ class StoreRepository(private val context: Context) {
                             shippingFeeCop = shippingFee,
                             paymentMethod = method,
                             status = status,
-                            notes = obj.optString("notes", "")
+                            notes = obj.optString("notes", ""),
+                            dedication = dedication
                         )
                     )
                 }
             }
         } catch (_: Exception) {
             emptyList()
+        }
+    }
+
+    private fun encodeDraft(draft: CheckoutDraft): String {
+        return JSONObject().apply {
+            put("fullName", draft.fullName)
+            put("phone", draft.phone)
+            put("department", draft.department)
+            put("city", draft.city)
+            put("address", draft.address)
+            put("paymentMethod", draft.paymentMethod.name)
+            put("notes", draft.notes)
+            put("isGiftDedicationEnabled", draft.isGiftDedicationEnabled)
+            put("dedicationInitialized", draft.dedicationInitialized)
+            put("dedicationTo", draft.dedicationTo)
+            put("dedicationMessage", draft.dedicationMessage)
+            put("dedicationFrom", draft.dedicationFrom)
+        }.toString()
+    }
+
+    private fun decodeDraft(raw: String?): CheckoutDraft {
+        if (raw.isNullOrBlank()) return CheckoutDraft()
+        return try {
+            val obj = JSONObject(raw)
+            val method = runCatching {
+                PaymentMethod.valueOf(obj.optString("paymentMethod"))
+            }.getOrDefault(PaymentMethod.NEQUI)
+            CheckoutDraft(
+                fullName = obj.optString("fullName", ""),
+                phone = obj.optString("phone", ""),
+                department = obj.optString("department", ""),
+                city = obj.optString("city", ""),
+                address = obj.optString("address", ""),
+                paymentMethod = method,
+                notes = obj.optString("notes", ""),
+                isGiftDedicationEnabled = obj.optBoolean("isGiftDedicationEnabled", false),
+                dedicationInitialized = obj.optBoolean("dedicationInitialized", false),
+                dedicationTo = obj.optString("dedicationTo", ""),
+                dedicationMessage = obj.optString("dedicationMessage", ""),
+                dedicationFrom = obj.optString("dedicationFrom", "")
+            )
+        } catch (_: Exception) {
+            CheckoutDraft()
         }
     }
 }

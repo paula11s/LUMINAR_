@@ -98,6 +98,12 @@ data class OrderItemSnapshot(
     val lineSubtotalCop: Int get() = unitPriceCop * quantity
 }
 
+data class GiftDedication(
+    val to: String = "",
+    val message: String = "",
+    val from: String = ""
+)
+
 data class OrderRecord(
     val orderNumber: String,
     val createdAtFormatted: String,
@@ -114,7 +120,8 @@ data class OrderRecord(
     val shippingFeeCop: Int?,
     val paymentMethod: PaymentMethod,
     val status: OrderStatus = OrderStatus.PENDIENTE_DE_PAGO,
-    val notes: String = ""
+    val notes: String = "",
+    val dedication: GiftDedication? = null
 ) {
     val grandTotalCop: Int get() = productsTotalCop + (shippingFeeCop ?: 0)
 }

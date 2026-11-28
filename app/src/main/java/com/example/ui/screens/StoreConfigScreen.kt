@@ -359,6 +359,20 @@ fun StoreConfigScreen(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = LuminarMutedInk
                             )
+                            val ded = order.dedication
+                            if (ded != null) {
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = buildString {
+                                        append("Dedicatoria: ")
+                                        if (ded.to.isNotBlank()) append("Para ${ded.to} · ")
+                                        append(ded.message)
+                                        if (ded.from.isNotBlank()) append(" (De: ${ded.from})")
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = LuminarViolet
+                                )
+                            }
                         }
                     }
                 }
