@@ -1,0 +1,8 @@
+{
+  "name": "LUMINAR",
+  "description": "Tienda online de velas artesanales aromáticas LUMINAR. Todo cambia, algo permanece.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

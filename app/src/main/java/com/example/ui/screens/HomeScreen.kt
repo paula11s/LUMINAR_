@@ -1,0 +1,901 @@
+package com.example.ui.screens
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.LocalShipping
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.R
+import com.example.domain.model.CandleId
+import com.example.domain.model.CandleProduct
+import com.example.domain.model.FaqItem
+import com.example.domain.model.LuminarCatalog
+import com.example.domain.model.StoreConfig
+import com.example.ui.components.CandleProductCard
+import com.example.ui.components.CompleteCollectionPromoCard
+import com.example.ui.components.LuminarStarIsotipo
+import com.example.ui.components.LuminarVideoPlayer
+import com.example.ui.components.SectionHeader
+import com.example.ui.theme.LuminarCream
+import com.example.ui.theme.LuminarGold
+import com.example.ui.theme.LuminarInk
+import com.example.ui.theme.LuminarMutedInk
+import com.example.ui.theme.LuminarSand
+import com.example.ui.theme.LuminarViolet
+import com.example.ui.theme.LuminarVioletDeep
+import com.example.ui.theme.LuminarVioletSoft
+import kotlinx.coroutines.launch
+
+@Composable
+fun HomeScreen(
+    cartQuantities: Map<CandleId, Int>,
+    storeConfig: StoreConfig,
+    onAddCandle: (CandleId) -> Unit,
+    onIncrementCandle: (CandleId) -> Unit,
+    onDecrementCandle: (CandleId) -> Unit,
+    onAddCollection: () -> Unit,
+    onOpenCandleDetail: (CandleProduct) -> Unit,
+    onNavigateToCart: () -> Unit,
+    onNavigateToConfig: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val listState: LazyListState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
+    var expandedFaqId by remember { mutableStateOf<String?>("pedido") }
+
+    // Item index constants in LazyColumn for smooth section jumps
+    val idxCollection = 2
+    val idxAromas = 4
+    val idxPromo = 6
+    val idxPhilosophy = 7
+    val idxFaq = 8
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+    ) {
+        val isWide = maxWidth >= 680.dp
+
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .fillMaxSize()
+                .widthIn(max = 960.dp)
+                .align(Alignment.TopCenter),
+            contentPadding = PaddingValues(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
+        ) {
+            // Sticky-style Top Section Navigation Strip
+            item {
+                SectionQuickNavBar(
+                    onJumpTo = { targetIdx ->
+                        coroutineScope.launch { listState.animateScrollToItem(targetIdx) }
+                    },
+                    idxCollection = idxCollection,
+                    idxAromas = idxAromas,
+                    idxPromo = idxPromo,
+                    idxPhilosophy = idxPhilosophy,
+                    idxFaq = idxFaq
+                )
+            }
+
+            // A. Inicio / Hero Banner
+            item {
+                HeroBannerSection(
+                    onDiscoverClick = {
+                        coroutineScope.launch { listState.animateScrollToItem(idxCollection) }
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // B. Nuestra Colección (Header)
+            item {
+                SectionHeader(
+                    eyebrow = "Nuestra colección",
+                    title = "Cinco aromas artesanales",
+                    subtitle = "Velas de 180 g en recipiente hexagonal reutilizable · $15.000 COP c/u.",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // B. Nuestra Colección (Product Grid / List)
+            item {
+                val candles = LuminarCatalog.candles
+                if (isWide) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        candles.chunked(2).forEach { pair ->
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                pair.forEach { product ->
+                                    CandleProductCard(
+                                        product = product,
+                                        quantityInCart = cartQuantities[product.id] ?: 0,
+                                        onAddClick = { onAddCandle(product.id) },
+                                        onIncrementClick = { onIncrementCandle(product.id) },
+                                        onDecrementClick = { onDecrementCandle(product.id) },
+                                        onDetailsClick = { onOpenCandleDetail(product) },
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                                if (pair.size == 1) {
+                                    Spacer(modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.padding(horizontal = 16.dp)
+                    ) {
+                        candles.forEach { product ->
+                            CandleProductCard(
+                                product = product,
+                                quantityInCart = cartQuantities[product.id] ?: 0,
+                                onAddClick = { onAddCandle(product.id) },
+                                onIncrementClick = { onIncrementCandle(product.id) },
+                                onDecrementClick = { onDecrementCandle(product.id) },
+                                onDetailsClick = { onOpenCandleDetail(product) }
+                            )
+                        }
+                    }
+                }
+            }
+
+            // C. Conoce Nuestros Aromas (Header)
+            item {
+                SectionHeader(
+                    eyebrow = "Conoce nuestros aromas",
+                    title = "Identidad en cada etiqueta",
+                    subtitle = "Fotografías y etiquetas originales LUMINAR. Los espacios sin descripción aguardan confirmación oficial.",
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // C. Conoce Nuestros Aromas (Visual showcase)
+            item {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    val lavanda = LuminarCatalog.byId(CandleId.LAVANDA_Y_VAINILLA)
+                    val lavandaVideo = lavanda.presentationVideoRes
+                    if (lavandaVideo != null) {
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .testTag("lavanda_video_showcase_card"),
+                            shape = RoundedCornerShape(22.dp),
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                            border = BorderStroke(1.dp, lavanda.accentColor.copy(alpha = 0.45f))
+                        ) {
+                            Column(modifier = Modifier.padding(14.dp)) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    LuminarStarIsotipo(color = lavanda.accentColor, size = 16.dp)
+                                    Text(
+                                        text = "Presentación · Lavanda y Vainilla",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = LuminarInk
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = lavanda.labelDescription ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = LuminarMutedInk
+                                )
+                                Spacer(modifier = Modifier.height(10.dp))
+                                LuminarVideoPlayer(
+                                    videoRes = lavandaVideo,
+                                    posterRes = lavanda.photoRes,
+                                    contentDescription = "Video de presentación de la vela Lavanda y Vainilla",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .aspectRatio(16f / 9f)
+                                )
+                            }
+                        }
+                    }
+
+                    LuminarCatalog.candles.forEach { product ->
+                        AromaShowcaseRowCard(
+                            product = product,
+                            onClick = { onOpenCandleDetail(product) }
+                        )
+                    }
+                }
+            }
+
+            // D. Promoción Especial — Colección Completa
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    SectionHeader(
+                        eyebrow = "Promoción especial",
+                        title = "Colección completa con ahorro",
+                        subtitle = "Las cinco velas individuales suman $75.000 COP. Lleva la colección completa por $70.000 COP."
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    CompleteCollectionPromoCard(
+                        onAddCollectionClick = onAddCollection
+                    )
+                }
+            }
+
+            // E. Nuestra Filosofía
+            item {
+                PhilosophySection(
+                    customBrandHistory = storeConfig.brandHistory,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // F. Preguntas Frecuentes
+            item {
+                FaqSection(
+                    faqs = LuminarCatalog.faqs,
+                    expandedFaqId = expandedFaqId,
+                    onToggleFaq = { id ->
+                        expandedFaqId = if (expandedFaqId == id) null else id
+                    },
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // G. Pie de Página (Footer)
+            item {
+                LuminarFooterSection(
+                    storeConfig = storeConfig,
+                    onNavigateToSection = { idx ->
+                        coroutineScope.launch { listState.animateScrollToItem(idx) }
+                    },
+                    onNavigateToCart = onNavigateToCart,
+                    onNavigateToConfig = onNavigateToConfig,
+                    idxCollection = idxCollection,
+                    idxAromas = idxAromas,
+                    idxPromo = idxPromo,
+                    idxPhilosophy = idxPhilosophy,
+                    idxFaq = idxFaq,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionQuickNavBar(
+    onJumpTo: (Int) -> Unit,
+    idxCollection: Int,
+    idxAromas: Int,
+    idxPromo: Int,
+    idxPhilosophy: Int,
+    idxFaq: Int
+) {
+    val scrollState = rememberScrollState()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(scrollState)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        val sections = listOf(
+            "Colección" to idxCollection,
+            "Aromas" to idxAromas,
+            "Promoción" to idxPromo,
+            "Filosofía" to idxPhilosophy,
+            "Preguntas" to idxFaq
+        )
+        sections.forEach { (label, idx) ->
+            FilterChip(
+                selected = false,
+                onClick = { onJumpTo(idx) },
+                label = { Text(label, style = MaterialTheme.typography.labelMedium) },
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    labelColor = LuminarInk
+                ),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroBannerSection(
+    onDiscoverClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 250.dp, max = 330.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.foto_hero_coleccion),
+                    contentDescription = "Colección completa de velas artesanales LUMINAR",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    Color.Transparent,
+                                    LuminarVioletDeep.copy(alpha = 0.72f)
+                                )
+                            )
+                        )
+                )
+                Surface(
+                    color = LuminarCream.copy(alpha = 0.94f),
+                    shape = RoundedCornerShape(50),
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(16.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        LuminarStarIsotipo(color = LuminarViolet, size = 14.dp)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Velas artesanales · 180 g",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LuminarVioletDeep
+                        )
+                    }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.logo_luminar_principal),
+                    contentDescription = "Logotipo oficial LUMINAR",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .height(54.dp)
+                        .fillMaxWidth(0.65f)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = LuminarCatalog.SLOGAN.uppercase(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = LuminarCatalog.HERO_MESSAGE,
+                    style = MaterialTheme.typography.displayMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Calidez, tranquilidad, bienestar y conexión con los pequeños momentos cotidianos.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+                Button(
+                    onClick = onDiscoverClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 52.dp)
+                        .testTag("discover_candles_button"),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = LuminarViolet,
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = "Descubre nuestras velas",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AromaShowcaseRowCard(
+    product: CandleProduct,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("aroma_showcase_${product.id.key}"),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, product.accentColor.copy(alpha = 0.35f))
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Image(
+                painter = painterResource(id = product.photoRes),
+                contentDescription = "Fotografía ${product.name}",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(88.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
+
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    LuminarStarIsotipo(color = product.accentColor, size = 14.dp)
+                    Text(
+                        text = product.name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = product.labelDescription
+                        ?: "Descripción del aroma preparada para incorporar cuando esté disponible.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (product.labelDescription != null) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Image(
+                    painter = painterResource(id = product.labelRes),
+                    contentDescription = "Etiqueta LUMINAR ${product.name}",
+                    contentScale = ContentScale.FillWidth,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 68.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PhilosophySection(
+    customBrandHistory: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = LuminarSand.copy(alpha = 0.65f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(modifier = Modifier.padding(20.dp)) {
+            SectionHeader(
+                eyebrow = "Nuestra filosofía",
+                title = LuminarCatalog.SLOGAN
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "LUMINAR nace para acompañar tus espacios con calidez, tranquilidad, bienestar, delicadeza y conexión con los pequeños momentos cotidianos.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = LuminarInk
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(16.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text(
+                        text = "Historia de la marca",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = customBrandHistory.ifBlank {
+                            "Espacio preparado para incorporar próximamente la historia oficial de LUMINAR (editable desde Ajustes de tienda)."
+                        },
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontStyle = if (customBrandHistory.isBlank()) FontStyle.Italic else FontStyle.Normal
+                        ),
+                        color = LuminarMutedInk
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Elaborado por ${LuminarCatalog.ORIGIN_LABEL}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LuminarInk
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FaqSection(
+    faqs: List<FaqItem>,
+    expandedFaqId: String?,
+    onToggleFaq: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionHeader(
+            eyebrow = "Preguntas frecuentes",
+            title = "Resolvemos tus dudas",
+            subtitle = "Información transparente según los datos confirmados de LUMINAR."
+        )
+        Spacer(modifier = Modifier.height(14.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            faqs.forEach { faq ->
+                val isExpanded = expandedFaqId == faq.id
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onToggleFaq(faq.id) }
+                        .testTag("faq_item_${faq.id}"),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                    border = BorderStroke(
+                        1.dp,
+                        if (isExpanded) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                    )
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 32.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = faq.question,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Icon(
+                                imageVector = if (isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                contentDescription = if (isExpanded) "Contraer respuesta" else "Expandir respuesta",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        AnimatedVisibility(visible = isExpanded) {
+                            Column {
+                                Spacer(modifier = Modifier.height(10.dp))
+                                Text(
+                                    text = faq.answer,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                if (faq.isPendingConfirmation) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Surface(
+                                        color = LuminarVioletSoft,
+                                        shape = RoundedCornerShape(50)
+                                    ) {
+                                        Text(
+                                            text = "Pendiente de confirmación comercial",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = LuminarVioletDeep,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LuminarFooterSection(
+    storeConfig: StoreConfig,
+    onNavigateToSection: (Int) -> Unit,
+    onNavigateToCart: () -> Unit,
+    onNavigateToConfig: () -> Unit,
+    idxCollection: Int,
+    idxAromas: Int,
+    idxPromo: Int,
+    idxPhilosophy: Int,
+    idxFaq: Int,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = LuminarVioletDeep)
+    ) {
+        Column(modifier = Modifier.padding(22.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LuminarStarIsotipo(color = LuminarGold, size = 24.dp)
+                Column {
+                    Text(
+                        text = LuminarCatalog.BRAND_NAME,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = LuminarCream
+                    )
+                    Text(
+                        text = LuminarCatalog.SLOGAN,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LuminarCream.copy(alpha = 0.8f)
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(18.dp))
+            HorizontalDivider(color = LuminarCream.copy(alpha = 0.16f))
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "Navegación",
+                style = MaterialTheme.typography.titleSmall,
+                color = LuminarGold
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    FooterLink("Nuestra colección") { onNavigateToSection(idxCollection) }
+                    FooterLink("Conoce nuestros aromas") { onNavigateToSection(idxAromas) }
+                    FooterLink("Promoción especial") { onNavigateToSection(idxPromo) }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FooterLink("Nuestra filosofía") { onNavigateToSection(idxPhilosophy) }
+                    FooterLink("Preguntas frecuentes") { onNavigateToSection(idxFaq) }
+                    FooterLink("Ir al carrito") { onNavigateToCart() }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            HorizontalDivider(color = LuminarCream.copy(alpha = 0.16f))
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Filled.Payments, contentDescription = null, tint = LuminarGold, modifier = Modifier.size(18.dp))
+                Text(
+                    text = "Métodos de pago: Nequi · Transferencia bancaria",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LuminarCream
+                )
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Filled.LocalShipping, contentDescription = null, tint = LuminarGold, modifier = Modifier.size(18.dp))
+                Text(
+                    text = "Cobertura nacional: ${LuminarCatalog.NATIONAL_COVERAGE}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LuminarCream
+                )
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Text(
+                text = "Contacto y canales digitales",
+                style = MaterialTheme.typography.titleSmall,
+                color = LuminarGold
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Origen: ${LuminarCatalog.ORIGIN_LABEL}",
+                style = MaterialTheme.typography.bodySmall,
+                color = LuminarCream.copy(alpha = 0.9f)
+            )
+            if (storeConfig.hasAnyContactChannelConfigured) {
+                if (storeConfig.whatsappNumber.isNotBlank()) {
+                    Text(
+                        text = "WhatsApp: ${storeConfig.whatsappNumber}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LuminarCream
+                    )
+                }
+                if (storeConfig.instagramHandle.isNotBlank()) {
+                    Text(
+                        text = "Instagram: ${storeConfig.instagramHandle}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LuminarCream
+                    )
+                }
+                if (storeConfig.facebookHandle.isNotBlank()) {
+                    Text(
+                        text = "Facebook: ${storeConfig.facebookHandle}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LuminarCream
+                    )
+                }
+                if (storeConfig.tiktokHandle.isNotBlank()) {
+                    Text(
+                        text = "TikTok: ${storeConfig.tiktokHandle}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LuminarCream
+                    )
+                }
+            } else {
+                Text(
+                    text = "WhatsApp comercial y redes sociales oficiales: espacios preparados para su publicación cuando estén disponibles.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = LuminarCream.copy(alpha = 0.78f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onNavigateToConfig,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("footer_config_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, LuminarCream.copy(alpha = 0.45f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = LuminarCream)
+                ) {
+                    Icon(Icons.Filled.Settings, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Configurar tienda", style = MaterialTheme.typography.labelMedium)
+                }
+                Button(
+                    onClick = onNavigateToCart,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .testTag("footer_cart_button"),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = LuminarGold,
+                        contentColor = LuminarVioletDeep
+                    )
+                ) {
+                    Icon(Icons.Filled.ShoppingCart, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text("Ver carrito", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FooterLink(
+    label: String,
+    onClick: () -> Unit
+) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
+        modifier = Modifier.minimumInteractiveComponentSize()
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            color = LuminarCream.copy(alpha = 0.9f)
+        )
+    }
+}

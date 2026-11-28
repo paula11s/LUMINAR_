@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle outer warm cream halo -->
+    <path
+        android:fillColor="#33F5CD42"
+        android:pathData="M 54,19 C 57,41 67,51 89,54 C 67,57 57,67 54,89 C 51,67 41,57 19,54 C 41,51 51,41 54,19 Z" />
+    <!-- Primary LUMINAR 4-point star isotipo in warm cream -->
+    <path
+        android:fillColor="#F8EEDD"
+        android:pathData="M 54,23 C 56.5,42.5 65.5,51.5 85,54 C 65.5,56.5 56.5,65.5 54,85 C 51.5,65.5 42.5,56.5 23,54 C 42.5,51.5 51.5,42.5 54,23 Z" />
+    <!-- Inner golden star core -->
+    <path
+        android:fillColor="#F5CD42"
+        android:pathData="M 54,36 C 55.3,47.5 60.5,52.7 72,54 C 60.5,55.3 55.3,60.5 54,72 C 52.7,60.5 47.5,55.3 36,54 C 47.5,52.7 52.7,47.5 54,36 Z" />
+</vector>
