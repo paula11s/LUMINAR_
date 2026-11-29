@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LocalFlorist
@@ -51,14 +53,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ui.components.CandleDetailBottomSheet
-import com.example.ui.components.LuminarStarIsotipo
 import com.example.ui.screens.CartCheckoutScreen
 import com.example.ui.screens.CatalogScreen
 import com.example.ui.screens.HomeScreen
@@ -66,6 +70,7 @@ import com.example.ui.screens.StoreConfigScreen
 import com.example.ui.state.LuminarViewModel
 import com.example.ui.theme.LuminarCream
 import com.example.ui.theme.LuminarCreamSurface
+import com.example.ui.theme.LuminarDisplayFontFamily
 import com.example.ui.theme.LuminarViolet
 import com.example.ui.theme.LuminarVioletSoft
 import kotlinx.coroutines.launch
@@ -135,20 +140,22 @@ fun LuminarApp(
                             horizontalArrangement = Arrangement.Center
                         ) {
                             Image(
-                                painter = painterResource(id = R.drawable.logo_luminar_principal),
-                                contentDescription = "LUMINAR",
+                                painter = painterResource(id = R.drawable.ic_luminar_brand_icon),
+                                contentDescription = "Icono oficial LUMINAR",
                                 contentScale = ContentScale.Fit,
-                                modifier = Modifier.height(34.dp)
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(9.dp))
                             )
-                        }
-                    },
-                    navigationIcon = {
-                        Box(
-                            modifier = Modifier
-                                .padding(start = 14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            LuminarStarIsotipo(color = LuminarViolet, size = 20.dp)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "LUMINAR",
+                                fontFamily = LuminarDisplayFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 23.sp,
+                                letterSpacing = 0.5.sp,
+                                color = LuminarViolet
+                            )
                         }
                     },
                     actions = {

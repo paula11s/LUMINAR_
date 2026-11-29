@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LUMINAR · Velas Artesanales Aromáticas</title>
   <meta name="description" content="Tienda online oficial de velas artesanales aromáticas LUMINAR. Todo cambia, algo permanece." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2346347F'/%3E%3Cpath d='M50 14 C53 40 60 47 86 50 C60 53 53 60 50 86 C47 60 40 53 14 50 C40 47 47 40 50 14 Z' fill='%23F8EEDD'/%3E%3Cpath d='M50 32 C51.5 44 56 48.5 68 50 C56 51.5 51.5 56 50 68 C48.5 56 44 51.5 32 50 C44 48.5 48.5 44 50 32 Z' fill='%23F5CD42'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon_luminar.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Patrick+Hand&family=Signika:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -27,10 +27,8 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#inicio" class="brand-link" aria-label="Inicio LUMINAR">
-        <svg class="brand-star" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z" fill="currentColor" />
-        </svg>
-        <img src="assets/logo_luminar_principal.png" alt="Logotipo LUMINAR" class="header-logo" />
+        <img src="assets/icon_luminar.svg" alt="Icono LUMINAR" class="header-brand-icon" />
+        <span class="header-brand-wordmark">LUMINAR</span>
       </a>
 
       <nav class="main-nav" aria-label="Navegación principal">
@@ -69,10 +67,21 @@
   </header>
 
   <main>
-    <!-- A. Inicio / Banner Oficial LUMINAR 3840x1440 -->
+    <!-- A. Inicio / Identidad Principal + Banner Oficial LUMINAR -->
     <section id="inicio" class="hero-section">
       <div class="container">
         <div class="hero-banner-card">
+          <div class="hero-identity-bar">
+            <div class="hero-identity-lockup">
+              <img src="assets/icon_luminar.svg" alt="Icono oficial LUMINAR" class="hero-brand-icon" />
+              <div class="hero-brand-copy">
+                <h1 class="hero-brand-title">LUMINAR</h1>
+                <span class="hero-brand-slogan">Todo cambia, algo permanece</span>
+              </div>
+            </div>
+            <span class="hero-brand-origin-pill">✦ Velas artesanales aromáticas · 180 g</span>
+          </div>
+
           <div id="heroPhotoView" class="hero-banner-stage">
             <a href="#coleccion" class="hero-banner-link" aria-label="LUMINAR — Descubre los cinco aromas">
               <img
@@ -457,9 +466,7 @@
     <div class="container footer-grid">
       <div>
         <div class="footer-brand">
-          <svg class="brand-star gold" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 1 C13.2 9.2 14.8 10.8 23 12 C14.8 13.2 13.2 14.8 12 23 C10.8 14.8 9.2 13.2 1 12 C9.2 10.8 10.8 9.2 12 1 Z" fill="currentColor" />
-          </svg>
+          <img src="assets/icon_luminar.svg" alt="Icono LUMINAR" class="footer-brand-icon" />
           <div>
             <h3>LUMINAR</h3>
             <p>Todo cambia, algo permanece</p>

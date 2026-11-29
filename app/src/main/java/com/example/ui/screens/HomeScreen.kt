@@ -75,6 +75,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.domain.model.CandleId
 import com.example.domain.model.CandleProduct
@@ -88,6 +89,7 @@ import com.example.ui.components.LuminarStarIsotipo
 import com.example.ui.components.LuminarVideoPlayer
 import com.example.ui.components.SectionHeader
 import com.example.ui.theme.LuminarCream
+import com.example.ui.theme.LuminarDisplayFontFamily
 import com.example.ui.theme.LuminarGold
 import com.example.ui.theme.LuminarInk
 import com.example.ui.theme.LuminarMutedInk
@@ -402,6 +404,38 @@ private fun HeroBannerSection(
         elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)
     ) {
         Column {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.ic_luminar_brand_icon),
+                    contentDescription = "Icono oficial LUMINAR",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                )
+                Column {
+                    Text(
+                        text = LuminarCatalog.BRAND_NAME,
+                        fontFamily = LuminarDisplayFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 28.sp,
+                        letterSpacing = 0.5.sp,
+                        color = LuminarViolet
+                    )
+                    Text(
+                        text = LuminarCatalog.SLOGAN.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LuminarMutedInk
+                    )
+                }
+            }
+
             if (showHeroVideo) {
                 Box(
                     modifier = Modifier
@@ -1064,13 +1098,22 @@ private fun LuminarFooterSection(
         Column(modifier = Modifier.padding(22.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                LuminarStarIsotipo(color = LuminarGold, size = 24.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.ic_luminar_brand_icon),
+                    contentDescription = "Icono oficial LUMINAR",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                )
                 Column {
                     Text(
                         text = LuminarCatalog.BRAND_NAME,
-                        style = MaterialTheme.typography.headlineMedium,
+                        fontFamily = LuminarDisplayFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 22.sp,
                         color = LuminarCream
                     )
                     Text(
