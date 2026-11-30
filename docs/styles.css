@@ -1280,6 +1280,108 @@ img, video {
   font-weight: 600;
 }
 
+/* Strategic Campaigns Section */
+.campaigns-panel {
+  background: linear-gradient(150deg, #fffdf9 0%, #f9efe1 55%, #f5ecf8 100%);
+  border: 1px solid var(--outline);
+  border-radius: var(--radius-xl);
+  padding: 36px 32px;
+  box-shadow: var(--shadow-soft);
+  display: grid;
+  gap: 24px;
+}
+
+.campaigns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.campaign-card {
+  background: var(--surface);
+  border: 1px solid var(--outline);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.campaign-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-soft);
+}
+
+.campaign-media-frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: radial-gradient(circle at center, #fdf7ec 0%, #efe1cb 100%);
+  border-bottom: 1px solid var(--outline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+}
+
+.campaign-media-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  cursor: zoom-in;
+  display: block;
+}
+
+.campaign-zoom-hint {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  background: rgba(40, 29, 72, 0.78);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
+.campaign-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.campaign-tag {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--violet-soft);
+  color: var(--violet-deep);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.campaign-body h3 {
+  font-size: 1.2rem;
+  color: var(--violet-deep);
+}
+
+.campaign-body p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+  flex: 1;
+}
+
 /* Social Community Section (Non-clickable Loyalty & Marketing Showcase) */
 .social-community-panel {
   background:
@@ -1715,6 +1817,10 @@ img, video {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .campaigns-grid {
+    grid-template-columns: 1fr;
+  }
+
   .product-card,
   .product-card:nth-child(4),
   .product-card:nth-child(5),
@@ -1747,6 +1853,7 @@ img, video {
   .promo-card,
   .philosophy-card,
   .care-cards-showcase,
+  .campaigns-panel,
   .social-community-panel {
     padding: 20px;
     border-radius: 24px;
@@ -1757,6 +1864,7 @@ img, video {
   .reuse-pillars-grid,
   .care-cards-grid,
   .detail-care-box,
+  .campaigns-grid,
   .social-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -1772,6 +1880,7 @@ img, video {
 .promo-image-wrap img,
 .aroma-row-photo,
 .infographic-frame img,
+.campaign-media-frame img,
 .detail-gallery-strip img {
   image-rendering: -webkit-optimize-contrast;
 }

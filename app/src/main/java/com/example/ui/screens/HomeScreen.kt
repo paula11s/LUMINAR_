@@ -123,7 +123,8 @@ fun HomeScreen(
     val idxPromo = 6
     val idxPhilosophy = 7
     val idxFaq = 8
-    val idxSocial = 9
+    val idxCampaigns = 9
+    val idxSocial = 10
 
     BoxWithConstraints(
         modifier = modifier
@@ -152,6 +153,7 @@ fun HomeScreen(
                     idxPromo = idxPromo,
                     idxPhilosophy = idxPhilosophy,
                     idxFaq = idxFaq,
+                    idxCampaigns = idxCampaigns,
                     idxSocial = idxSocial
                 )
             }
@@ -333,14 +335,23 @@ fun HomeScreen(
                 )
             }
 
-            // G. Comunidad y Redes Sociales (No clicable / Informativo)
+            // G. Publicidad Estratégica y Campañas
+            item {
+                StrategicCampaignsSection(
+                    onAddCollection = onAddCollection,
+                    onOpenCandleDetail = onOpenCandleDetail,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+            }
+
+            // H. Comunidad y Redes Sociales (No clicable / Informativo)
             item {
                 SocialCommunitySection(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
             }
 
-            // H. Pie de Página (Footer)
+            // I. Pie de Página (Footer)
             item {
                 LuminarFooterSection(
                     storeConfig = storeConfig,
@@ -354,6 +365,7 @@ fun HomeScreen(
                     idxPromo = idxPromo,
                     idxPhilosophy = idxPhilosophy,
                     idxFaq = idxFaq,
+                    idxCampaigns = idxCampaigns,
                     idxSocial = idxSocial,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
@@ -370,6 +382,7 @@ private fun SectionQuickNavBar(
     idxPromo: Int,
     idxPhilosophy: Int,
     idxFaq: Int,
+    idxCampaigns: Int,
     idxSocial: Int
 ) {
     val scrollState = rememberScrollState()
@@ -386,6 +399,7 @@ private fun SectionQuickNavBar(
             "Promoción" to idxPromo,
             "Historia" to idxPhilosophy,
             "Preguntas" to idxFaq,
+            "Campañas" to idxCampaigns,
             "Redes" to idxSocial
         )
         sections.forEach { (label, idx) ->
@@ -825,6 +839,165 @@ private fun FaqSection(
     }
 }
 
+@Composable
+private fun StrategicCampaignsSection(
+    onAddCollection: () -> Unit,
+    onOpenCandleDetail: (CandleProduct) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val mar = LuminarCatalog.byId(CandleId.MAR)
+    val lavanda = LuminarCatalog.byId(CandleId.LAVANDA_Y_VAINILLA)
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("strategic_campaigns_section"),
+        shape = RoundedCornerShape(28.dp),
+        colors = CardDefaults.cardColors(containerColor = LuminarCream),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            SectionHeader(
+                eyebrow = "Campañas LUMINAR",
+                title = "Publicidad e inspiración para cada espacio",
+                subtitle = "Piezas editoriales pensadas para acompañar tus momentos de enfoque, calma y celebración."
+            )
+
+            StrategicCampaignCard(
+                imageRes = R.drawable.post_luminar_cinco_aromas,
+                imageDescription = "Campaña LUMINAR: Cinco aromas, cinco experiencias",
+                badgeText = "Colección completa · 5 experiencias",
+                title = "Cinco aromas, cinco experiencias",
+                description = "Lleva los cinco aromas artesanales en su empaque oficial por $70.000 COP y ahorra $5.000 COP.",
+                ctaLabel = "Agregar colección · $70.000 COP",
+                ctaContainerColor = LuminarGold,
+                ctaContentColor = LuminarVioletDeep,
+                testTag = "campaign_cta_collection",
+                onCtaClick = onAddCollection
+            )
+
+            StrategicCampaignCard(
+                imageRes = R.drawable.post_luminar_ideas_mar,
+                imageDescription = "Campaña LUMINAR Mar: Una luz que acompaña tus ideas",
+                badgeText = "Enfoque creativo · Aroma Mar",
+                title = "Una luz que acompaña tus ideas",
+                description = "Enciende calma en cada momento de estudio, diseño o trabajo. Pequeñas acciones, gran impacto.",
+                ctaLabel = "Explorar vela Mar · $15.000 COP",
+                ctaContainerColor = mar.accentColor,
+                ctaContentColor = Color.White,
+                testTag = "campaign_cta_mar",
+                onCtaClick = { onOpenCandleDetail(mar) }
+            )
+
+            StrategicCampaignCard(
+                imageRes = R.drawable.post_luminar_calma_lavanda,
+                imageDescription = "Campaña LUMINAR Lavanda y Vainilla: Calma que se queda",
+                badgeText = "Ritual nocturno · Lavanda y Vainilla",
+                title = "Calma que se queda",
+                description = "Una combinación delicada, dulce y reconfortante para encender bienestar al final del día.",
+                ctaLabel = "Explorar Lavanda y Vainilla",
+                ctaContainerColor = LuminarViolet,
+                ctaContentColor = Color.White,
+                testTag = "campaign_cta_lavanda",
+                onCtaClick = { onOpenCandleDetail(lavanda) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun StrategicCampaignCard(
+    imageRes: Int,
+    imageDescription: String,
+    badgeText: String,
+    title: String,
+    description: String,
+    ctaLabel: String,
+    ctaContainerColor: Color,
+    ctaContentColor: Color,
+    testTag: String,
+    onCtaClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(LuminarSand.copy(alpha = 0.55f))
+                    .padding(10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Image(
+                    painter = painterResource(id = imageRes),
+                    contentDescription = imageDescription,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(4f / 5f)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Surface(
+                    color = LuminarVioletSoft,
+                    shape = RoundedCornerShape(50)
+                ) {
+                    Text(
+                        text = badgeText.uppercase(),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = LuminarVioletDeep,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = LuminarVioletDeep
+                )
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LuminarMutedInk
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Button(
+                    onClick = onCtaClick,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag(testTag),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = ctaContainerColor,
+                        contentColor = ctaContentColor
+                    )
+                ) {
+                    Text(
+                        text = ctaLabel,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SocialCommunitySection(
@@ -1103,6 +1276,7 @@ private fun LuminarFooterSection(
     idxPromo: Int,
     idxPhilosophy: Int,
     idxFaq: Int,
+    idxCampaigns: Int,
     idxSocial: Int,
     modifier: Modifier = Modifier
 ) {
@@ -1162,6 +1336,7 @@ private fun LuminarFooterSection(
                 Column(modifier = Modifier.weight(1f)) {
                     FooterLink("Nuestra historia") { onNavigateToSection(idxPhilosophy) }
                     FooterLink("Preguntas frecuentes") { onNavigateToSection(idxFaq) }
+                    FooterLink("Campañas LUMINAR") { onNavigateToSection(idxCampaigns) }
                     FooterLink("Conecta con LUMINAR") { onNavigateToSection(idxSocial) }
                     FooterLink("Ir al carrito") { onNavigateToCart() }
                 }

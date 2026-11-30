@@ -28,7 +28,7 @@ const CANDLES = [
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
     photo: "assets/foto_vela_lavanda_vainilla.png",
-    extraPhotos: [],
+    extraPhotos: ["assets/post_luminar_calma_lavanda.png"],
     label: "assets/etiqueta_lavanda_vainilla.png",
     careCard: "assets/tarjeta_cuidado_lavanda_vainilla.png",
     accent: "#46347F",
@@ -42,7 +42,7 @@ const CANDLES = [
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
     photo: "assets/foto_vela_mar.png",
-    extraPhotos: ["assets/foto_vela_mar_recorte.png"],
+    extraPhotos: ["assets/foto_vela_mar_recorte.png", "assets/post_luminar_ideas_mar.png"],
     label: "assets/etiqueta_mar.png",
     careCard: "assets/tarjeta_cuidado_mar.png",
     accent: "#6A9CC7",
@@ -69,7 +69,7 @@ const CANDLES = [
     name: "Bosque",
     priceCop: LUMINAR_PRICES.individualCop,
     netWeight: "180 g",
-    photo: "assets/foto_vela_bosque.jpg",
+    photo: "assets/foto_vela_bosque.png",
     extraPhotos: [],
     label: "assets/etiqueta_bosque.png",
     careCard: "assets/tarjeta_cuidado_bosque.png",
@@ -1692,6 +1692,27 @@ if (typeof document !== "undefined") {
 
     document.getElementById("heroAddCollectionBtn").addEventListener("click", addCompleteCollection);
     document.getElementById("promoAddCollectionBtn").addEventListener("click", addCompleteCollection);
+    const campaignCollectionBtn = document.getElementById("campaignAddCollectionBtn");
+    if (campaignCollectionBtn) {
+      campaignCollectionBtn.addEventListener("click", addCompleteCollection);
+    }
+
+    document.querySelectorAll("[data-campaign-candle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const candle = CANDLES.find((c) => c.id === btn.dataset.campaignCandle);
+        if (candle) openProductDetail(candle);
+      });
+    });
+
+    document.querySelectorAll(".campaign-media-frame img").forEach((img) => {
+      img.addEventListener("click", () => {
+        openImageLightbox(
+          img.getAttribute("src"),
+          img.dataset.lightboxTitle || "Campaña LUMINAR",
+          img.getAttribute("alt") || "Campaña LUMINAR"
+        );
+      });
+    });
 
     const openCart = () => {
       state.checkoutStep = "form";
