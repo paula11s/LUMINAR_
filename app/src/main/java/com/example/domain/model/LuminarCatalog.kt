@@ -86,7 +86,9 @@ object LuminarCatalog {
             careCardRes = R.drawable.tarjeta_cuidado_mar,
             accentColor = LuminarBlue,
             softContainerColor = LuminarBlueSoft,
-            labelDescription = null
+            labelDescription = null,
+            presentationVideoRes = R.raw.video_vela_mar,
+            presentationVideoAspectRatio = 16f / 9f
         ),
         CandleProduct(
             id = CandleId.FLOR_DE_LOTO,

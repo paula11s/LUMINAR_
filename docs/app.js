@@ -47,7 +47,7 @@ const CANDLES = [
     careCard: "assets/tarjeta_cuidado_mar.png",
     accent: "#6A9CC7",
     description: null,
-    video: null,
+    video: "assets/video_vela_mar.mp4",
     videoPortrait: false,
   },
   {

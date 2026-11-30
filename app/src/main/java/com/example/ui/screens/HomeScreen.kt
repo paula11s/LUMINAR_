@@ -271,6 +271,22 @@ fun HomeScreen(
                         )
                     }
 
+                    val mar = LuminarCatalog.byId(CandleId.MAR)
+                    val marVideo = mar.presentationVideoRes
+                    if (marVideo != null) {
+                        LuminarFeedVideoCard(
+                            videoKey = "mar_presentacion",
+                            activeVideoKey = activeVideoKey,
+                            onActivate = { activeVideoKey = it },
+                            videoRes = marVideo,
+                            posterRes = mar.photoRes,
+                            aspectRatio = mar.presentationVideoAspectRatio,
+                            title = "Presentación · Mar",
+                            subtitle = "Una brisa fresca en tu hogar · Todo cambia, pero su esencia permanece.",
+                            accentColor = mar.accentColor
+                        )
+                    }
+
                     LuminarCatalog.candles.forEach { product ->
                         AromaShowcaseRowCard(
                             product = product,

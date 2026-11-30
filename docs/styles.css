@@ -826,6 +826,11 @@ img, video {
   align-items: start;
 }
 
+.video-landscape-stack {
+  display: grid;
+  gap: 22px;
+}
+
 .video-feature-card {
   background: var(--surface);
   border: 1px solid var(--outline);
