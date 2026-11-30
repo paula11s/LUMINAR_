@@ -630,7 +630,7 @@ private fun AromaShowcaseRowCard(
 private fun PhilosophySection(
     customBrandHistory: String,
     activeVideoKey: String?,
-    onActivateVideo: (String) -> Unit,
+    onActivateVideo: (String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val bosque = LuminarCatalog.byId(CandleId.BOSQUE)

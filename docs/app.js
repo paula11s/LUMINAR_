@@ -635,6 +635,28 @@ if (typeof document !== "undefined") {
 
     video.addEventListener("volumechange", syncAudioUi);
 
+    if (typeof IntersectionObserver !== "undefined") {
+      let hasBeenVisible = false;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!document.contains(shell)) {
+            observer.disconnect();
+            return;
+          }
+          const entry = entries[0];
+          if (!entry) return;
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.08) {
+            hasBeenVisible = true;
+          } else if (hasBeenVisible && !video.muted) {
+            video.muted = true;
+            syncAudioUi();
+          }
+        },
+        { threshold: [0, 0.08] }
+      );
+      observer.observe(shell);
+    }
+
     if (autoplayMuted) {
       video.defaultMuted = true;
       video.muted = true;
@@ -1665,7 +1687,11 @@ if (typeof document !== "undefined") {
       document.getElementById("heroVideoTab").classList.remove("active");
       document.getElementById("heroPhotoView").hidden = false;
       document.getElementById("heroVideoView").hidden = true;
-      document.getElementById("heroVideoEl").pause();
+      const heroVid = document.getElementById("heroVideoEl");
+      if (heroVid) {
+        heroVid.pause();
+        heroVid.muted = true;
+      }
     });
     document.getElementById("heroVideoTab").addEventListener("click", () => {
       document.getElementById("heroVideoTab").classList.add("active");
@@ -1727,10 +1753,19 @@ if (typeof document !== "undefined") {
 
     const detailModal = document.getElementById("productDetailModal");
     detailModal.addEventListener("close", () => {
-      detailModal.querySelectorAll("video").forEach((v) => v.pause());
+      detailModal.querySelectorAll("video").forEach((v) => {
+        v.pause();
+        v.muted = true;
+      });
     });
     document.getElementById("closeDetailBtn").addEventListener("click", () => {
       detailModal.close();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        muteOtherVideos(null);
+      }
     });
 
     const openInfographic = () => {

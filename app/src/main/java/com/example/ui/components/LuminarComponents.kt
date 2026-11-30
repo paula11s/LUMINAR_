@@ -79,7 +79,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.painterResource
@@ -923,7 +926,7 @@ private fun ClippedPhotoCard(product: CandleProduct) {
 fun LuminarFeedVideoCard(
     videoKey: String,
     activeVideoKey: String?,
-    onActivate: (String) -> Unit,
+    onActivate: (String?) -> Unit,
     @RawRes videoRes: Int,
     @DrawableRes posterRes: Int,
     aspectRatio: Float,
@@ -979,6 +982,7 @@ fun LuminarFeedVideoCard(
                     startMuted = true,
                     externalMutedState = !isSoundActive,
                     onDirectActivateSound = { onActivate(videoKey) },
+                    onDirectMuteSound = { if (isSoundActive) onActivate(null) },
                     modifier = frameModifier.testTag("play_feed_video_$videoKey")
                 )
             }
@@ -994,12 +998,15 @@ fun LuminarVideoPlayer(
     modifier: Modifier = Modifier,
     startMuted: Boolean = true,
     externalMutedState: Boolean? = null,
-    onDirectActivateSound: (() -> Unit)? = null
+    onDirectActivateSound: (() -> Unit)? = null,
+    onDirectMuteSound: (() -> Unit)? = null
 ) {
     val context = LocalContext.current
+    val localView = LocalView.current
     var isPlaying by remember(videoRes) { mutableStateOf(true) }
     var isMuted by remember(videoRes) { mutableStateOf(externalMutedState ?: startMuted) }
     var isSurfaceReady by remember(videoRes) { mutableStateOf(false) }
+    var wasVisibleInViewport by remember(videoRes) { mutableStateOf(false) }
 
     val mediaPlayer = remember(videoRes) { MediaPlayer() }
 
@@ -1032,6 +1039,32 @@ fun LuminarVideoPlayer(
 
     Box(
         modifier = modifier
+            .onGloballyPositioned { coordinates ->
+                if (!coordinates.isAttached) {
+                    if (wasVisibleInViewport && !isMuted) {
+                        isMuted = true
+                        runCatching { mediaPlayer.setVolume(0f, 0f) }
+                        onDirectMuteSound?.invoke()
+                    }
+                    return@onGloballyPositioned
+                }
+                val viewWidth = localView.width.toFloat()
+                val viewHeight = localView.height.toFloat()
+                val bounds = coordinates.boundsInWindow()
+                val totalArea = bounds.width * bounds.height
+                if (viewWidth > 0f && viewHeight > 0f && totalArea > 0f) {
+                    val visibleW = (bounds.right.coerceAtMost(viewWidth) - bounds.left.coerceAtLeast(0f)).coerceAtLeast(0f)
+                    val visibleH = (bounds.bottom.coerceAtMost(viewHeight) - bounds.top.coerceAtLeast(0f)).coerceAtLeast(0f)
+                    val visibleFraction = (visibleW * visibleH) / totalArea
+                    if (visibleFraction >= 0.15f) {
+                        wasVisibleInViewport = true
+                    } else if (wasVisibleInViewport && !isMuted) {
+                        isMuted = true
+                        runCatching { mediaPlayer.setVolume(0f, 0f) }
+                        onDirectMuteSound?.invoke()
+                    }
+                }
+            }
             .clip(RoundedCornerShape(20.dp))
             .background(Color.Black)
             .border(1.dp, LuminarViolet.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
@@ -1101,7 +1134,12 @@ fun LuminarVideoPlayer(
                         ) = Unit
 
                         override fun onSurfaceTextureDestroyed(surfaceTexture: SurfaceTexture): Boolean {
+                            if (!isMuted) {
+                                isMuted = true
+                                onDirectMuteSound?.invoke()
+                            }
                             runCatching {
+                                mediaPlayer.setVolume(0f, 0f)
                                 if (mediaPlayer.isPlaying) mediaPlayer.pause()
                                 mediaPlayer.setSurface(null)
                             }
@@ -1134,6 +1172,7 @@ fun LuminarVideoPlayer(
                         }
                     } else {
                         isMuted = true
+                        onDirectMuteSound?.invoke()
                         runCatching { mediaPlayer.setVolume(0f, 0f) }
                     }
                 }
@@ -1191,6 +1230,8 @@ fun LuminarVideoPlayer(
                         isMuted = !isMuted
                         if (!isMuted) {
                             onDirectActivateSound?.invoke()
+                        } else {
+                            onDirectMuteSound?.invoke()
                         }
                         val vol = if (isMuted) 0f else 1f
                         runCatching { mediaPlayer.setVolume(vol, vol) }
