@@ -1718,27 +1718,29 @@ if (typeof document !== "undefined") {
 
     document.getElementById("heroAddCollectionBtn").addEventListener("click", addCompleteCollection);
     document.getElementById("promoAddCollectionBtn").addEventListener("click", addCompleteCollection);
-    const campaignCollectionBtn = document.getElementById("campaignAddCollectionBtn");
-    if (campaignCollectionBtn) {
-      campaignCollectionBtn.addEventListener("click", addCompleteCollection);
+    const spotlightCollectionBtn = document.getElementById("collectionSpotlightAddBtn");
+    if (spotlightCollectionBtn) {
+      spotlightCollectionBtn.addEventListener("click", addCompleteCollection);
     }
 
-    document.querySelectorAll("[data-campaign-candle]").forEach((btn) => {
+    document.querySelectorAll("[data-ritual-candle]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const candle = CANDLES.find((c) => c.id === btn.dataset.campaignCandle);
+        const candle = CANDLES.find((c) => c.id === btn.dataset.ritualCandle);
         if (candle) openProductDetail(candle);
       });
     });
 
-    document.querySelectorAll(".campaign-media-frame img").forEach((img) => {
-      img.addEventListener("click", () => {
-        openImageLightbox(
-          img.getAttribute("src"),
-          img.dataset.lightboxTitle || "Campaña LUMINAR",
-          img.getAttribute("alt") || "Campaña LUMINAR"
-        );
+    document
+      .querySelectorAll(".collection-atmosphere-media img, .ritual-moment-media img")
+      .forEach((img) => {
+        img.addEventListener("click", () => {
+          openImageLightbox(
+            img.getAttribute("src"),
+            img.dataset.lightboxTitle || "LUMINAR · Velas artesanales",
+            img.getAttribute("alt") || "LUMINAR"
+          );
+        });
       });
-    });
 
     const openCart = () => {
       state.checkoutStep = "form";

@@ -1280,25 +1280,68 @@ img, video {
   font-weight: 600;
 }
 
-/* Strategic Campaigns Section */
-.campaigns-panel {
-  background: linear-gradient(150deg, #fffdf9 0%, #f9efe1 55%, #f5ecf8 100%);
+/* Organic Collection Atmosphere & Ritual Moments */
+.collection-atmosphere-card {
+  margin-top: 28px;
+  background: linear-gradient(145deg, #fffdf9 0%, #f8eedf 100%);
   border: 1px solid var(--outline);
-  border-radius: var(--radius-xl);
-  padding: 36px 32px;
+  border-radius: 26px;
+  padding: 24px;
   box-shadow: var(--shadow-soft);
   display: grid;
-  gap: 24px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: center;
 }
 
-.campaigns-grid {
+.collection-atmosphere-media {
+  background: #f5ecdc;
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+}
+
+.collection-atmosphere-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+}
+
+.collection-atmosphere-copy {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  gap: 12px;
+}
+
+.collection-atmosphere-copy h3 {
+  font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+  color: var(--violet-deep);
+}
+
+.collection-atmosphere-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.collection-atmosphere-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.ritual-moments-grid {
+  margin-top: 26px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
   align-items: stretch;
 }
 
-.campaign-card {
+.ritual-moment-card {
   background: var(--surface);
   border: 1px solid var(--outline);
   border-radius: 24px;
@@ -1306,80 +1349,57 @@ img, video {
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-card);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.campaign-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-soft);
-}
-
-.campaign-media-frame {
-  position: relative;
+.ritual-moment-media {
   aspect-ratio: 4 / 5;
-  background: radial-gradient(circle at center, #fdf7ec 0%, #efe1cb 100%);
-  border-bottom: 1px solid var(--outline);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
   overflow: hidden;
 }
 
-.campaign-media-frame img {
+.ritual-moment-media.tone-warm {
+  background: #f4e8d6;
+}
+
+.ritual-moment-media.tone-plum {
+  background: #231033;
+}
+
+.ritual-moment-media img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 14px;
-  cursor: zoom-in;
   display: block;
+  cursor: zoom-in;
 }
 
-.campaign-zoom-hint {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  background: rgba(40, 29, 72, 0.78);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 999px;
-  pointer-events: none;
-  backdrop-filter: blur(4px);
-}
-
-.campaign-body {
-  padding: 18px;
+.ritual-moment-footer {
+  padding: 18px 20px;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   flex: 1;
+  background: var(--surface);
+  border-top: 1px solid var(--outline);
 }
 
-.campaign-tag {
-  display: inline-block;
-  align-self: flex-start;
-  background: var(--violet-soft);
-  color: var(--violet-deep);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.campaign-body h3 {
-  font-size: 1.2rem;
+.ritual-moment-footer h4 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
   color: var(--violet-deep);
 }
 
-.campaign-body p {
+.ritual-moment-footer p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--muted);
-  flex: 1;
+}
+
+.ritual-moment-footer .btn {
+  flex-shrink: 0;
 }
 
 /* Social Community Section (Non-clickable Loyalty & Marketing Showcase) */
@@ -1817,7 +1837,8 @@ img, video {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .campaigns-grid {
+  .collection-atmosphere-card,
+  .ritual-moments-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1853,10 +1874,19 @@ img, video {
   .promo-card,
   .philosophy-card,
   .care-cards-showcase,
-  .campaigns-panel,
+  .collection-atmosphere-card,
   .social-community-panel {
     padding: 20px;
     border-radius: 24px;
+  }
+
+  .ritual-moment-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ritual-moment-footer .btn {
+    width: 100%;
   }
 
   .catalog-grid,
@@ -1864,7 +1894,7 @@ img, video {
   .reuse-pillars-grid,
   .care-cards-grid,
   .detail-care-box,
-  .campaigns-grid,
+  .ritual-moments-grid,
   .social-cards-grid {
     grid-template-columns: 1fr;
   }
@@ -1880,7 +1910,8 @@ img, video {
 .promo-image-wrap img,
 .aroma-row-photo,
 .infographic-frame img,
-.campaign-media-frame img,
+.collection-atmosphere-media img,
+.ritual-moment-media img,
 .detail-gallery-strip img {
   image-rendering: -webkit-optimize-contrast;
 }

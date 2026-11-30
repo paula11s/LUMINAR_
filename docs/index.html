@@ -39,7 +39,6 @@
         <a href="#opiniones">Opiniones</a>
         <a href="#filosofia">Historia</a>
         <a href="#preguntas">Preguntas</a>
-        <a href="#publicidad">Campañas</a>
         <a href="#redes">Redes</a>
       </nav>
 
@@ -63,7 +62,6 @@
       <a href="#opiniones">Opiniones</a>
       <a href="#filosofia">Historia</a>
       <a href="#preguntas">Preguntas</a>
-      <a href="#publicidad">Campañas</a>
       <a href="#redes">Redes</a>
     </nav>
   </header>
@@ -141,6 +139,30 @@
         </div>
 
         <div id="catalogGrid" class="catalog-grid"></div>
+
+        <!-- Cinco experiencias reunidas en la colección -->
+        <div class="collection-atmosphere-card">
+          <div class="collection-atmosphere-media">
+            <img
+              src="assets/post_luminar_cinco_aromas.png"
+              alt="LUMINAR · Todo cambia, algo permanece · Cinco aromas, cinco experiencias"
+              data-lightbox-title="LUMINAR · Cinco aromas, cinco experiencias"
+            />
+          </div>
+          <div class="collection-atmosphere-copy">
+            <span class="eyebrow">✦ Cinco aromas, cinco experiencias</span>
+            <h3>Todo cambia, algo permanece</h3>
+            <p>
+              Cada vela artesanal acompaña un momento distinto de tu día: energía cítrica por la mañana, brisa fresca para enfocarte, equilibrio floral, calma de lavanda o conexión con el bosque.
+            </p>
+            <div class="collection-atmosphere-actions">
+              <button type="button" id="collectionSpotlightAddBtn" class="btn btn-gold">
+                Llevar los 5 aromas · $70.000 COP
+              </button>
+              <a href="#promocion" class="btn btn-outline">Ver empaque completo</a>
+            </div>
+          </div>
+        </div>
 
         <!-- Tarjetas de uso y cuidado incluidas con cada vela -->
         <div class="care-cards-showcase">
@@ -254,6 +276,46 @@
         </div>
 
         <div id="aromasShowcaseList" class="aromas-showcase-grid"></div>
+
+        <div class="ritual-moments-grid" aria-label="Momentos cotidianos con LUMINAR">
+          <article class="ritual-moment-card">
+            <div class="ritual-moment-media tone-warm">
+              <img
+                src="assets/post_luminar_ideas_mar.png"
+                alt="Vela artesanal LUMINAR Mar acompañando horas de lectura y estudio en el escritorio"
+                data-lightbox-title="LUMINAR Mar · Para tus horas de enfoque"
+              />
+            </div>
+            <div class="ritual-moment-footer">
+              <div>
+                <h4>En tu escritorio o espacio creativo · Mar</h4>
+                <p>Una luz cálida y fresca para acompañar momentos de lectura, diseño y concentración.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" data-ritual-candle="mar">
+                Ver vela Mar
+              </button>
+            </div>
+          </article>
+
+          <article class="ritual-moment-card">
+            <div class="ritual-moment-media tone-plum">
+              <img
+                src="assets/post_luminar_calma_lavanda.png"
+                alt="Vela artesanal LUMINAR Lavanda y Vainilla encendida para el descanso nocturno"
+                data-lightbox-title="LUMINAR Lavanda y Vainilla · Calma que se queda"
+              />
+            </div>
+            <div class="ritual-moment-footer">
+              <div>
+                <h4>Al caer la tarde en casa · Lavanda y Vainilla</h4>
+                <p>Una combinación delicada, dulce y reconfortante para bajar el ritmo y descansar.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-ritual-candle="lavanda_y_vainilla">
+                Ver Lavanda y Vainilla
+              </button>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -398,78 +460,6 @@
       </div>
     </section>
 
-    <!-- Publicidad Estratégica & Campañas LUMINAR -->
-    <section id="publicidad" class="section">
-      <div class="container">
-        <div class="campaigns-panel">
-          <div class="section-header centered">
-            <span class="eyebrow">✦ Campañas LUMINAR</span>
-            <h2>Publicidad e inspiración para cada espacio</h2>
-            <p>Piezas visuales diseñadas para acompañar tus momentos de enfoque, calma y celebración.</p>
-          </div>
-
-          <div class="campaigns-grid">
-            <article class="campaign-card">
-              <div class="campaign-media-frame">
-                <img
-                  src="assets/post_luminar_cinco_aromas.png"
-                  alt="Campaña LUMINAR: Todo cambia, algo permanece · Cinco aromas, cinco experiencias"
-                  data-lightbox-title="LUMINAR · Cinco aromas, cinco experiencias"
-                />
-                <span class="campaign-zoom-hint">Toca para ampliar</span>
-              </div>
-              <div class="campaign-body">
-                <span class="campaign-tag">Colección completa · 5 experiencias</span>
-                <h3>Cinco aromas, cinco experiencias</h3>
-                <p>Lleva las cinco velas artesanales de 180 g en su empaque oficial por $70.000 COP y ahorra $5.000 COP.</p>
-                <button type="button" id="campaignAddCollectionBtn" class="btn btn-gold btn-block">
-                  Agregar colección · $70.000 COP
-                </button>
-              </div>
-            </article>
-
-            <article class="campaign-card">
-              <div class="campaign-media-frame">
-                <img
-                  src="assets/post_luminar_ideas_mar.png"
-                  alt="Campaña LUMINAR Mar: Una luz que acompaña tus ideas · Pequeñas acciones, gran impacto"
-                  data-lightbox-title="LUMINAR Mar · Una luz que acompaña tus ideas"
-                />
-                <span class="campaign-zoom-hint">Toca para ampliar</span>
-              </div>
-              <div class="campaign-body">
-                <span class="campaign-tag">Enfoque creativo · Aroma Mar</span>
-                <h3>Una luz que acompaña tus ideas</h3>
-                <p>Enciende calma en cada momento de estudio, diseño o trabajo. Pequeñas acciones, gran impacto.</p>
-                <button type="button" class="btn btn-outline btn-block" data-campaign-candle="mar">
-                  Explorar vela Mar · $15.000 COP
-                </button>
-              </div>
-            </article>
-
-            <article class="campaign-card">
-              <div class="campaign-media-frame">
-                <img
-                  src="assets/post_luminar_calma_lavanda.png"
-                  alt="Campaña LUMINAR Lavanda y Vainilla: Calma que se queda · Enciende bienestar"
-                  data-lightbox-title="LUMINAR Lavanda y Vainilla · Calma que se queda"
-                />
-                <span class="campaign-zoom-hint">Toca para ampliar</span>
-              </div>
-              <div class="campaign-body">
-                <span class="campaign-tag">Ritual nocturno · Lavanda y Vainilla</span>
-                <h3>Calma que se queda</h3>
-                <p>Una combinación delicada, dulce y reconfortante para encender bienestar al final del día.</p>
-                <button type="button" class="btn btn-primary btn-block" data-campaign-candle="lavanda_y_vainilla">
-                  Explorar Lavanda y Vainilla
-                </button>
-              </div>
-            </article>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- G. Comunidad y Redes Sociales (Informativo / Próximos canales oficiales) -->
     <section id="redes" class="section">
       <div class="container">
@@ -574,7 +564,6 @@
           <li><a href="#opiniones">Opiniones</a></li>
           <li><a href="#filosofia">Nuestra historia</a></li>
           <li><a href="#preguntas">Preguntas frecuentes</a></li>
-          <li><a href="#publicidad">Campañas LUMINAR</a></li>
           <li><a href="#redes">Conecta con LUMINAR</a></li>
         </ul>
       </div>
